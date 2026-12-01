@@ -50,6 +50,8 @@ Each panel has these parts:
 
 Space or Insert marks the file under the cursor, and the footer adds up the marked files. The panel with the blue border is the active panel. The toolbar, the menus and the F-key bar act on it. Tab switches between the panels.
 
+To sort a panel, click a column header (Name, Ext, Size or Modified). Click it again to reverse the order. The keys are Ctrl+F3 to Ctrl+F6, and View → Sort by has the same commands. The ".." entry stays at the top, and folders stay above files. Each panel keeps its sort until you close the app.
+
 ### Copy and move
 
 ![F5 opens the copy options](docs/images/copy.png)
@@ -60,6 +62,8 @@ F5 (copy) and F6 (move) open a dialog with these options:
 - Keep the timestamps or not.
 - Verify each copy with SHA-256.
 - Follow symlinks or not.
+
+You can also drag files with the mouse to the other panel: a drop opens the copy dialog, and Shift+drop opens the move dialog. Drags to and from Finder or Explorer work too.
 
 Then the copy runs as a job in a progress window. In that window you can pause the job, cancel it or send it to the background. **Add to queue** starts the job after the current job ends. If you mark nothing, the app uses the file under the cursor.
 
