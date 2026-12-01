@@ -1044,7 +1044,11 @@ namespace CommanderTest
         private void DropOn(Control target, RawInputModifiers mods, params string[] paths) => DropOn(target, mods, null, paths);
 
         // beforeDrop runs after the drag picked up the items: deletes there act like Finder deleting the file mid-drag.
-        private void DropOn(Control target, RawInputModifiers mods, Action beforeDrop, params string[] paths)
+        private void DropOn(Control target, RawInputModifiers mods, Action beforeDrop, params string[] paths) =>
+            DropOn(target, mods, DragDropEffects.Copy | DragDropEffects.Move, beforeDrop, paths);
+
+        // allowed: the effects the drag source offers (Finder offers Copy and Move; some apps only Copy).
+        private void DropOn(Control target, RawInputModifiers mods, DragDropEffects all, Action beforeDrop, params string[] paths)
         {
             var p = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), _window).Value;
             var data = new DataTransfer();
@@ -1056,7 +1060,6 @@ namespace CommanderTest
                 Assert.That(task.Result, Is.Not.Null, "headless storage provider gave no item for " + path);
                 data.Add(DataTransferItem.CreateFile(task.Result));
             }
-            var all = DragDropEffects.Copy | DragDropEffects.Move;
             _window.DragDrop(p, Avalonia.Input.Raw.RawDragEventType.DragEnter, data, all, mods);
             _window.DragDrop(p, Avalonia.Input.Raw.RawDragEventType.DragOver, data, all, mods);
             beforeDrop?.Invoke();
@@ -1115,6 +1118,23 @@ namespace CommanderTest
             Answer<CopyDialog>(Avalonia.Input.Key.Enter);
             PumpUntil(() => File.Exists(Path.Combine(_dest, "notes.md")));
             Assert.That(File.Exists(Path.Combine(_dest, "notes.md")), Is.True);
+        }
+
+        [AvaloniaTest]
+        // A source that offers only Copy (e.g. a mail attachment) must never lose its file, even with Shift held.
+        public void ShiftDrop_SourceOffersOnlyCopy_NeverMoves()
+        {
+            Open(_root, _dest);
+            DropOn(Grid(2), RawInputModifiers.Shift, DragDropEffects.Copy, null, Path.Combine(_root, "file.txt"));
+            Pump();
+            var dialog = _window.OwnedWindows.OfType<CopyDialog>().LastOrDefault();
+            if (dialog != null)
+            {
+                var title = dialog.FindControl<TextBlock>("TitleText").Text;
+                Answer<CopyDialog>(Avalonia.Input.Key.Escape);
+                Assert.That(title, Does.Not.StartWith("Move"), "a copy-only source was offered a move");
+            }
+            Assert.That(File.Exists(Path.Combine(_root, "file.txt")), Is.True, "the source file stays");
         }
 
         [AvaloniaTest]

@@ -256,8 +256,11 @@ namespace Commander.Controls
                 .Select(f => f.TryGetLocalPath()).Where(p => p != null).ToList();
             if (paths.Count == 0)
                 return;
-            var move = WantedEffect(e) == DragDropEffects.Move;
+            // Never do an effect the source did not offer (Shift on a copy-only source would delete its file).
             e.DragEffects = e.DragEffects & WantedEffect(e);
+            if (e.DragEffects == DragDropEffects.None)
+                return;
+            var move = e.DragEffects == DragDropEffects.Move;
             WeakReferenceMessenger.Default.Send(new FocusMessage { ManagerName = GridName });
             // Let the drag end before the copy dialog opens.
             Dispatcher.UIThread.Post(async () =>
