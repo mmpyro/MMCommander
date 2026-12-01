@@ -153,7 +153,9 @@ namespace Commander.Core
         public const string OldSuffix = ".old";
 
         // Single-file publish leaves Location empty; `dotnet run` and tests must never overwrite their bin folder.
+#pragma warning disable IL3000 // the empty Location is exactly what we test for
         public static bool IsPublished => string.IsNullOrEmpty(typeof(Installer).Assembly.Location);
+#pragma warning restore IL3000
 
         public static bool IsWritable(string dir)
         {
