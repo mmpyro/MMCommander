@@ -28,6 +28,14 @@ namespace Commander.ViewModel
             return marked;
         }
 
+        // Dragging a marked file takes every marked file; dragging an unmarked one takes only that file.
+        public List<IMetadataFileStructure> DraggedFiles(IMetadataFileStructure grabbed)
+        {
+            if (grabbed.IsSelected())
+                return SelectedFiles();
+            return grabbed.Name == ".." ? new List<IMetadataFileStructure>() : new List<IMetadataFileStructure> { grabbed };
+        }
+
         // Files dropped on this panel go into its current folder.
         public Task DropFiles(IEnumerable<string> paths, bool move) => _proxy.DropFiles(paths, CurrentDir, move);
 
@@ -337,17 +345,19 @@ namespace Commander.ViewModel
 
         private static readonly StringComparer Names = StringComparer.Create(new System.Globalization.CultureInfo("en"), true);
 
-        // ".." first, then folders, then files; each group by the column, ties by name. Only the column order flips.
-        public static List<T> Order<T>(IEnumerable<T> files, string column, bool desc) where T : IAbstractFileStructure
+        // ".." first, then folders, then files; each group by the column, ties by name.
+        public static List<IMetadataFileStructure> Order(IEnumerable<IMetadataFileStructure> files, string column, bool desc)
         {
-            Comparison<T> by = column switch
+            // Same number the Size column shows: a folder's computed size once it is known.
+            static long SizeOf(IMetadataFileStructure f) => f.IsDirectory ? f.MetaData.FolderSize ?? 0 : f.Size;
+            Comparison<IMetadataFileStructure> by = column switch
             {
                 "Ext" => (a, b) => Names.Compare(a.Ext, b.Ext),
-                "Size" => (a, b) => a.Size.CompareTo(b.Size),
+                "Size" => (a, b) => SizeOf(a).CompareTo(SizeOf(b)),
                 "Modified" => (a, b) => a.LastModifyTime.CompareTo(b.LastModifyTime),
                 _ => (a, b) => 0,
             };
-            Comparison<T> full = (a, b) =>
+            Comparison<IMetadataFileStructure> full = (a, b) =>
             {
                 int c = by(a, b);
                 if (c == 0)
@@ -355,7 +365,7 @@ namespace Commander.ViewModel
                 return desc ? -c : c;
             };
             return files.OrderBy(f => f.Name != "..").ThenBy(f => !f.IsDirectory)
-                .ThenBy(f => f, Comparer<T>.Create(full)).ToList();
+                .ThenBy(f => f, Comparer<IMetadataFileStructure>.Create(full)).ToList();
         }
 
         // The toolbar eye is "show hidden", the inverse of HideHidden.

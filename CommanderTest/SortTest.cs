@@ -87,6 +87,17 @@ namespace CommanderTest
         }
 
         [AvaloniaTest]
+        public void SortBySize_UsesComputedFolderSizes()
+        {
+            var (_, vm) = Open();
+            var p = vm.Io1;
+            p.Files.First(f => f.Name == "a_dir").MetaData.FolderSize = 1000;
+            p.Files.First(f => f.Name == "b_dir").MetaData.FolderSize = 5;
+            p.SortBy("Size");
+            Assert.That(Names(p), Is.EqualTo(new[] { "..", "b_dir", "a_dir", "small.log", "mid.md", "big.txt" }));
+        }
+
+        [AvaloniaTest]
         public void SortBy_KeepsMarksAndSurvivesRefresh()
         {
             var (_, vm) = Open();
@@ -116,7 +127,7 @@ namespace CommanderTest
         }
 
         [AvaloniaTest]
-        public void CtrlF5_SortsBySize_SecondPressReverses()
+        public void CtrlShiftS_SortsBySize_SecondPressReverses()
         {
             var (window, vm) = Open();
             var row = window.GetVisualDescendants().OfType<DataGridRow>()
@@ -125,11 +136,11 @@ namespace CommanderTest
             window.MouseDown(at, MouseButton.Left);
             window.MouseUp(at, MouseButton.Left);
             Pump();
-            window.KeyPress(Key.F5, RawInputModifiers.Control, PhysicalKey.F5, null);
+            window.KeyPress(Key.S, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.S, null);
             Pump();
             Assert.That(vm.Io1.SortColumn, Is.EqualTo("Size"));
             Assert.That(Names(vm.Io1).Skip(3), Is.EqualTo(new[] { "small.log", "mid.md", "big.txt" }));
-            window.KeyPress(Key.F5, RawInputModifiers.Control, PhysicalKey.F5, null);
+            window.KeyPress(Key.S, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.S, null);
             Pump();
             Assert.That(vm.Io1.SortDescending, Is.True);
             Assert.That(Names(vm.Io1).Skip(3), Is.EqualTo(new[] { "big.txt", "mid.md", "small.log" }));
