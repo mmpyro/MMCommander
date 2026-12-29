@@ -80,6 +80,7 @@ namespace Commander.ViewModel
             ZipCommand = new AsyncRelayCommand(_proxy.ZipFiles);
             EnterIntoDirCommand = new RelayCommand(EnterIntoDir);
             RunFileCommand = new RelayCommand(() => _proxy.Run(SelectedFile));
+            ViewCommand = new RelayCommand(View);
             RunAsAdminCommand = new RelayCommand(() => _proxy.RunAsAdmin(SelectedFile));
             NotepadCommand = new RelayCommand(() => Shell.TryRun(Shell.Resolve(AppSettings.Current.EditorCommand, Shell.EditorDefault(_configReader)), SelectedFile.FullName, ActualPath, _logger));
             AddShortCutsCommand = new RelayCommand(() => _shortcutManager.Add(ActualPath));

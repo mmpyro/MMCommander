@@ -35,7 +35,8 @@ Commands without a key run from the [command palette](features/palette.md) (Ctrl
 
 | Action | Windows / Linux | macOS |
 |---|---|---|
-| View / open with default app | F3, E | F3, E |
+| View | F3 | F3 |
+| Open with default app | Alt+F3, E | ⌥F3, E |
 | Edit | F4, N | F4, N |
 | New file | Shift+F4 | ⇧F4 |
 | Copy to other pane | F5, C | F5, C |

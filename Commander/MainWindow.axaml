@@ -167,7 +167,8 @@
                         <MenuItem Header="Compare files" InputGesture="{Binding KeyMap[diff]}" Command="{Binding CompareFilesCommand}"/>
                         <MenuItem Header="Synchronize directories…" Command="{Binding SyncDirsCommand}"/>
                         <MenuItem Header="Terminal here" InputGesture="{Binding KeyMap[terminal]}" Command="{Binding ActivePanel.ConsoleRunCommand}"/>
-                        <MenuItem Header="Open" InputGesture="{Binding KeyMap[open]}" Command="{Binding ActivePanel.RunFileCommand}"/>
+                        <MenuItem Header="View" InputGesture="{Binding KeyMap[view]}" Command="{Binding ActivePanel.ViewCommand}"/>
+                        <MenuItem Header="Open with default app" InputGesture="{Binding KeyMap[open]}" Command="{Binding ActivePanel.RunFileCommand}"/>
                         <MenuItem Header="Edit" InputGesture="{Binding KeyMap[edit]}" Command="{Binding ActivePanel.NotepadCommand}"/>
                         <Separator/>
                         <MenuItem Header="Run" ItemsSource="{Binding Programs}"/>
@@ -259,7 +260,7 @@
 
         <!-- Function key bar -->
         <Grid Grid.Row="3" ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="6" Margin="8,0,8,8">
-            <Button Grid.Column="0" Classes="fkey" Command="{Binding ActivePanel.RunFileCommand}">
+            <Button Grid.Column="0" Classes="fkey" Command="{Binding ActivePanel.ViewCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="key" Text="F3"/><TextBlock Text="View"/></StackPanel>
             </Button>
             <Button Grid.Column="1" Classes="fkey" Command="{Binding ActivePanel.NotepadCommand}">
