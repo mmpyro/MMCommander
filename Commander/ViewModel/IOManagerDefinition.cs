@@ -120,6 +120,7 @@ namespace Commander.ViewModel
             ConsoleRunCommand = new RelayCommand(() => Shell.TryRun(Shell.Resolve(AppSettings.Current.TerminalCommand, Shell.TerminalDefault(_configReader)), ActualPath, ActualPath, _logger));
             InfoCommand = new RelayCommand(() => WindowHost.Show(() => new InfoWindow(SelectedFile)));
             RenameCommand = new AsyncRelayCommand(() => _proxy.RenameFile(SelectedFile));
+            BatchRenameCommand = new AsyncRelayCommand(() => _proxy.BatchRename(SelectedFiles()));
             UnZipCommand = new AsyncRelayCommand(_proxy.UnZipFiles);
             PluginCommand = new RelayCommand(ShowPluginWindow);
             SwitchFocusCommand = new RelayCommand(SwitchFocus);
@@ -167,6 +168,7 @@ namespace Commander.ViewModel
         public ICommand InfoCommand { get; set; }
         public ICommand RenameCommand { get; set; }
         public ICommand UnZipCommand { get; set; }
+        public ICommand BatchRenameCommand { get; set; }
         public ICommand PluginCommand { get; set; }
         public ICommand SwitchFocusCommand { get; set; }
         public ICommand TreeWindowCommand { get; set; }

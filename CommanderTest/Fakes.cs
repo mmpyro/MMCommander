@@ -48,6 +48,11 @@ namespace CommanderTest
             return Task.FromResult(DeleteAnswer);
         }
 
+        // Null = cancelled.
+        public Func<IReadOnlyList<RenameItem>, IReadOnlyList<RenameRow>> BatchRenameAnswer { get; set; }
+        public Task<IReadOnlyList<RenameRow>> AskBatchRename(IReadOnlyList<RenameItem> items, IReadOnlyCollection<string> existing) =>
+            Task.FromResult(BatchRenameAnswer?.Invoke(items));
+
         public TransferJob LastJob { get; private set; }
         public void ShowProgress(TransferJob job) => LastJob = job;
         public Task<ZipParameters> AskZip(string directory) => Task.FromResult(ZipAnswer);

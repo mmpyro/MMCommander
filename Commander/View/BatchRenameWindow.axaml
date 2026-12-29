@@ -1,0 +1,59 @@
+<local:DialogWindow x:Class="Commander.View.BatchRenameWindow"
+                    xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Commander.View"
+                    Title="Batch rename" Width="680" SizeToContent="Height">
+    <!-- Enter renames, Esc cancels. The preview follows every change. -->
+    <local:DialogWindow.Styles>
+        <Style Selector="TextBlock.changed">
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}"/>
+        </Style>
+    </local:DialogWindow.Styles>
+    <StackPanel Margin="18" Spacing="12">
+        <TextBlock Name="TitleText" Classes="title"/>
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+            <TextBlock Text="Find" VerticalAlignment="Center"/>
+            <TextBox Name="FindBox" Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12"/>
+            <TextBlock Grid.Row="1" Text="Replace with" VerticalAlignment="Center"/>
+            <TextBox Name="ReplaceBox" Grid.Row="1" Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12"/>
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="16">
+                <CheckBox Name="RegexBox" Content="Regular expression"/>
+                <CheckBox Name="IgnoreCaseBox" Content="Ignore case"/>
+            </StackPanel>
+            <TextBlock Grid.Row="3" Text="Name template" VerticalAlignment="Center"/>
+            <TextBox Name="TemplateBox" Grid.Row="3" Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12"/>
+        </Grid>
+        <TextBlock Classes="muted" Text="[N] name, [E] extension, [C] counter"/>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Counter start" VerticalAlignment="Center"/>
+            <TextBox Name="StartBox" Width="70"/>
+            <TextBlock Text="Step" VerticalAlignment="Center"/>
+            <TextBox Name="StepBox" Width="70"/>
+            <TextBlock Text="Digits" VerticalAlignment="Center"/>
+            <TextBox Name="DigitsBox" Width="70"/>
+        </StackPanel>
+        <Border Background="{DynamicResource Brush.Bg.Input}" CornerRadius="{DynamicResource Radius.Button}" Padding="4">
+            <ListBox Name="PreviewList" Height="240" Background="Transparent">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                            <TextBlock Classes="mono" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
+                            <TextBlock Grid.Column="1" Classes="muted" Text="->"/>
+                            <TextBlock Grid.Column="2" Classes="mono" Classes.changed="{Binding Changed}" Text="{Binding NewName}"
+                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding NewName}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="2" Classes="error" Text="{Binding Reason}"
+                                       IsVisible="{Binding Reason, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                <Button Classes="footer" Content="Cancel" IsCancel="True" Click="CancelButton_OnClick"/>
+                <Button Name="RenameButton" Classes="footer accent" Content="Rename" IsDefault="True" Click="RenameButton_OnClick"/>
+            </StackPanel>
+            <TextBlock Name="StatusText" VerticalAlignment="Center" TextWrapping="Wrap"/>
+        </DockPanel>
+    </StackPanel>
+</local:DialogWindow>

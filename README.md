@@ -69,6 +69,10 @@ Then the copy runs as a job in a progress window. In that window you can pause t
 
 F8 moves the files to the Trash: the Windows Recycle Bin, macOS `~/.Trash` or the Linux freedesktop Trash. Shift+F8 deletes them permanently.
 
+### Batch rename
+
+**Ctrl+F2** renames all marked files at once. Use find and replace (plain text or a regular expression) and a name template with `[N]` (name), `[E]` (extension) and `[C]` (counter). A preview shows each new name before anything changes. Existing files are never overwritten.
+
 ### Command palette
 
 ![Ctrl+K command palette](docs/images/palette.png)

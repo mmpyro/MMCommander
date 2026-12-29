@@ -41,6 +41,7 @@ Commands without a key run from the [command palette](features/palette.md) (Ctrl
 | Copy to other pane | F5, C | F5, C |
 | Copy within this pane | Shift+F5 | ⇧F5 |
 | Rename | Shift+F6, F2 | ⇧F6, F2 |
+| Batch rename… | Ctrl+F2 | ⌘F2, ⌃F2 |
 | Move to other pane | F6, M | F6, M |
 | New folder | F7, F1 | F7, F1 |
 | Delete (to Trash) | F8, Delete | F8, Delete |

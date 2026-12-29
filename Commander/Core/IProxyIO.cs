@@ -21,6 +21,7 @@ namespace Commander.Core
         void Run(IMetadataFileStructure selectedFile);
         void RunAsAdmin(IMetadataFileStructure selectedFile);
         Task RenameFile(IMetadataFileStructure selectedFile);
+        Task BatchRename(IEnumerable<IMetadataFileStructure> files);
         IIOManager Manager { set; }
     }
 

@@ -215,6 +215,44 @@ namespace Commander.Core
             _ioManager.FilterFiles();
         }
 
+        public async Task BatchRename(IEnumerable<IMetadataFileStructure> files)
+        {
+            var selected = files.Where(f => f.Name != "..").ToList();
+            if (selected.Count == 0)
+            {
+                _ioManager.LogError("Nothing selected.");
+                return;
+            }
+            var folder = Path.GetDirectoryName(selected[0].FullName);
+            List<string> existing;
+            try
+            {
+                existing = Directory.EnumerateFileSystemEntries(folder).Select(Path.GetFileName).ToList();
+            }
+            catch (Exception ex)
+            {
+                _ioManager.LogError(ex, "Cannot read " + folder);
+                return;
+            }
+            var plan = await _dialogs.AskBatchRename(selected.Select(f => new RenameItem(f.Name, f.IsDirectory)).ToList(), existing);
+            if (plan == null || !Enter())
+                return;
+            await RunBusy(() =>
+            {
+                int failed = 0;
+                var renamed = IOLib.BatchRename.Execute(folder, plan, e => { failed++; _ioManager.LogError(e); });
+                if (failed == 0)
+                {
+                    foreach (var row in plan)
+                        _ioManager.LogDebug(string.Format("Rename {0} to {1}", row.Name, row.NewName));
+                    _ioManager.LogInfo(string.Format("{0} renamed.", renamed));
+                }
+                else
+                    _ioManager.LogError(string.Format("Batch rename failed. {0} of {1} items kept a new name.", renamed, plan.Count));
+            });
+            _ioManager.FilterFiles();
+        }
+
         public void Run(IMetadataFileStructure selectedFile)
         {
             Shell.Open(selectedFile.FullName, _ioManager.ActualPath);
