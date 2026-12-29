@@ -109,7 +109,7 @@ namespace Commander.Core
 
             A("palette", "Command palette", Tools, vm => vm.Palette.OpenCommand, "Ctrl+K"),
             P("plugins", "Plugins…", Tools, p => p.PluginCommand, "Ctrl+P"),
-            A("search", "Search files…", Tools, vm => vm.SearchCommand),
+            A("search", "Search files…", Tools, vm => vm.SearchCommand, "Ctrl+F", "Alt+F7"),
             A("compare", "Compare directories", Tools, vm => vm.CompareDirCommand, "Shift+F2"),
             A("diff", "Compare files", Tools, vm => vm.CompareFilesCommand, "Shift+F3"),
             A("sync", "Synchronize directories", Tools, vm => vm.SyncDirsCommand),

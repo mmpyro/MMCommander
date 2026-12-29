@@ -17,19 +17,23 @@ namespace Search.ViewModel
         private bool _ignoreCase;
         private bool _wholeWord;
         private bool _contains;
+        private string _text;
+        private bool _matchCase;
 
         // search: shows the results page for these parameters (was Application.Current.Properties + page navigation).
         public SettingsVm(string rootPath, Action<SearchParameters> search)
         {
             RootPath = rootPath;
             Contains = true;
-            NavigationCommand = new RelayCommand(() => search(CreateSearchParameters()), () => !string.IsNullOrEmpty(Phrase));
+            NavigationCommand = new RelayCommand(() => search(CreateSearchParameters()), () => !string.IsNullOrEmpty(Phrase) || !string.IsNullOrEmpty(Text));
             SetDirectoryCommand = new AsyncRelayCommand(SetDirectory);
         }
 
         private SearchParameters CreateSearchParameters()
         {
-            var searchParameters = new SearchParameters(RootPath, Phrase, Recursive);
+            var searchParameters = new SearchParameters(RootPath, Phrase ?? "", Recursive);
+            searchParameters.Text = Text;
+            searchParameters.TextMatchCase = MatchCase;
             searchParameters.MatchOptions = WholeWord ? MatchOptions.WholeWord : MatchOptions.Contains;
             RegexOptions regexOptions = RegexOptions.None;
             if (_ignoreCase)
@@ -99,6 +103,27 @@ namespace Search.ViewModel
                 _phrase = value;
                 OnPropertyChanged();
                 ((RelayCommand)NavigationCommand).NotifyCanExecuteChanged();
+            }
+        }
+
+        public string Text
+        {
+            get { return _text; }
+            set
+            {
+                _text = value;
+                OnPropertyChanged();
+                ((RelayCommand)NavigationCommand).NotifyCanExecuteChanged();
+            }
+        }
+
+        public bool MatchCase
+        {
+            get { return _matchCase; }
+            set
+            {
+                _matchCase = value;
+                OnPropertyChanged();
             }
         }
 

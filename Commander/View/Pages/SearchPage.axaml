@@ -13,13 +13,20 @@
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8">
                             <!-- Stroke follows Foreground (Path.icon style), so colour it through Foreground. -->
                             <Path Classes="icon" Data="{Binding Converter={StaticResource FileIconConverter}}"
                                   TextElement.Foreground="{Binding Converter={StaticResource FileKindBrushConverter}}"/>
                             <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Name}"/>
                             <TextBlock Grid.Column="2" Classes="mono muted" FontSize="12" VerticalAlignment="Center"
                                        TextTrimming="PrefixCharacterEllipsis" Text="{Binding FullName}" ToolTip.Tip="{Binding FullName}"/>
+                            <!-- Only a text search has a preview. -->
+                            <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*" ColumnSpacing="8"
+                                  IsVisible="{Binding Preview, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Classes="mono muted" FontSize="12" Text="{Binding LineNumber, StringFormat='line {0}'}"/>
+                                <TextBlock Grid.Column="1" Classes="mono secondary" FontSize="12" TextTrimming="CharacterEllipsis"
+                                           Text="{Binding Preview}" ToolTip.Tip="{Binding Preview}"/>
+                            </Grid>
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
