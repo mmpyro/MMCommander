@@ -26,6 +26,7 @@ nav:
       - Copy, move and delete: features/copy.md
       - Search: features/search.md
       - Filter language: features/filter.md
+      - File viewer: features/viewer.md
       - Compare: features/compare.md
       - Archives: features/archives.md
       - Thumbnails: features/thumbnails.md

@@ -14,6 +14,7 @@ It uses .NET 10, Avalonia 12 and CommunityToolkit.Mvvm. The license is [MIT](LIC
 - A command palette. Press Ctrl+K (⌘K) and type a command, a file name or a path. See [Palette](#command-palette).
 - A filter language, for example `ext -> (png, pdf) & name like report`. See [Filter](#filter).
 - A thumbnail view for image folders. See [Thumbnails](#thumbnails).
+- A built-in file viewer on F3. See [File viewer](#file-viewer).
 - Compare and synchronize directories. See [Compare](#compare-directories).
 - Compare two files side by side, edit both sides and save. See [Compare files](#compare-files).
 - Archives. Create zip (optionally AES-256), tar.gz and tar.bz2. Extract 7z, rar and more. See [Archives](#archives).
@@ -80,6 +81,10 @@ Press **Ctrl+K** (⌘K on macOS). Type part of a command name, a file name in th
 ![Filter ext -> (png, pdf)](docs/images/filter.png)
 
 Type an expression into the filter box above the list. [Filter language](#filter-language) gives the syntax.
+
+### File viewer
+
+**F3** shows the file under the cursor in a read-only window: images, text or hex. **Alt+Down** and **Alt+Up** show the next and previous file. **Ctrl+F** finds text, **H** switches text and hex, **F4** edits and **Esc** closes. **Alt+F3** or **E** opens the file with its default app. See [the viewer page](docs/features/viewer.md).
 
 ### Thumbnails
 

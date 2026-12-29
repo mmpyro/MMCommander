@@ -77,7 +77,8 @@ namespace Commander.Core
             P("copyPaths", "Copy paths to clipboard", Selection, p => p.CopyToClipboardCommand, "Ctrl+C"),
             P("paste", "Paste files", Selection, p => p.PasteToClipboardCommand, "Ctrl+V"),
 
-            P("open", "View / open with default app", FileOps, p => p.RunFileCommand, "F3", "E"),
+            P("view", "View", FileOps, p => p.ViewCommand, "F3"),
+            P("open", "Open with default app", FileOps, p => p.RunFileCommand, "Alt+F3", "E"),
             P("edit", "Edit", FileOps, p => p.NotepadCommand, "F4", "N"),
             P("newFile", "New file", FileOps, p => p.CreateFileCommand, "Shift+F4"),
             P("copy", "Copy to other pane", FileOps, p => p.CopyCommand, "F5", "C"),
