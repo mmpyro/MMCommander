@@ -11,7 +11,7 @@ using ZipLib;
 
 namespace Commander.Core
 {
-    public class ProxyIO : IProxyIO
+    public partial class ProxyIO : IProxyIO
     {
         private readonly IFileSystemManager _fileManager;
         private readonly IStateMonitor _monitor;
@@ -77,7 +77,8 @@ namespace Commander.Core
                 options.Include = _ioManager.FilterPredicate();
             var verb = move ? "Moving" : "Copying";
             var paths = items.Select(f => f.FullName).ToList();
-            var job = new TransferJob(verb, destination, j =>
+            var entries = items.OfType<ArchiveEntryStructure>().ToList();
+            var job = entries.Count > 0 ? ExtractJob(entries, destination, options) : new TransferJob(verb, destination, j =>
             {
                 Busy();
                 try

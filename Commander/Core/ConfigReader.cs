@@ -48,8 +48,8 @@ namespace Commander.Core
             ReadConfig();
             ShortcutManager = shortcutManager;
             var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            Io1 = Directory.Exists(_configuration.Source) ? _configuration.Source : home;
-            Io2 = Directory.Exists(_configuration.Target) ? _configuration.Target : home;
+            Io1 = Directory.Exists(_configuration.Source) || ArchivePath.Is(_configuration.Source) ? _configuration.Source : home;
+            Io2 = Directory.Exists(_configuration.Target) || ArchivePath.Is(_configuration.Target) ? _configuration.Target : home;
             Io1Tabs = _configuration.SourceTabs ?? new string[0];
             Io2Tabs = _configuration.TargetTabs ?? new string[0];
             KeyBindings = (_configuration.KeyBindings ?? new ConfigurationKeyBinding[0])

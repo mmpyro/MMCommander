@@ -174,6 +174,9 @@ Type a shortcut into the path box: `%temp%`, `%desktop%`, `%documents%`, `%progr
 
 The app does not extract an entry that would land outside the target folder (zip-slip).
 
+**Enter** on an archive opens it like a folder, and **F5** copies files out of it. Browsing is read-only: the app never
+writes into an archive.
+
 ## Configuration
 
 | File | Location | Purpose |

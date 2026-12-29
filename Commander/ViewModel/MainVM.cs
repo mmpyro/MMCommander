@@ -55,8 +55,8 @@ namespace Commander.ViewModel
 
             SwitchCommand = new RelayCommand(SwitchCommanders);
             RefreshCommand = new RelayCommand(RefreshCommanders);
-            SplitFileCommand = new RelayCommand(() => WindowHost.Show(() => new SplitWindow(_logger)));
-            JoinFileCommand = new AsyncRelayCommand(JoinFile);
+            SplitFileCommand = new RelayCommand(() => { if (!Refused(ActivePanel)) WindowHost.Show(() => new SplitWindow(_logger)); });
+            JoinFileCommand = new AsyncRelayCommand(() => Refused(ActivePanel) ? Task.CompletedTask : JoinFile());
             ReadLogsCommand = new RelayCommand(() => Shell.Open(Path.Combine(Path.GetTempPath(), "mmcommander")));
             ClearLogCommand = new RelayCommand(ClearLog);
             CompareDirCommand = new RelayCommand(() => CompareDirectories(false));
@@ -70,7 +70,7 @@ namespace Commander.ViewModel
             SyntaxCommand = new RelayCommand(() => Shell.Open(syntaxPath));
             DuplicateCommand = new RelayCommand(DuplicateCommanders);
 
-            SearchCommand = new RelayCommand(() => WindowHost.Show(() => new SearchWindow(_io1, _logger)));
+            SearchCommand = new RelayCommand(() => { if (!Refused(ActivePanel, _io1)) WindowHost.Show(() => new SearchWindow(_io1, _logger)); });
             var messanger = WeakReferenceMessenger.Default;
             messanger.Register<WindowCloseEventArgs>(this, (_, _) => OnClose());
             messanger.Register<PulseMessage>(this, (_, _) => Dispatcher.UIThread.Post(() => IsBusy = true));
@@ -95,8 +95,19 @@ namespace Commander.ViewModel
             }).ToList();
         }
 
+        // Logs and returns true when one of the panels is inside an archive.
+        private bool Refused(params IOManager[] panels)
+        {
+            if (!panels.Any(p => p.InArchive))
+                return false;
+            _logger.Error(ArchivePath.NotAvailable);
+            return true;
+        }
+
         private void CompareDirectories(bool sync)
         {
+            if (Refused(_io1, _io2))
+                return;
             var vm = new CompareVM(_io1.ActualPath, _io2.ActualPath, Jobs, _dialogs, _logger, () => { _io1.FilterFiles(); _io2.FilterFiles(); });
             WindowHost.Show(() => new CompareDirsWindow(vm, sync));
         }
@@ -106,6 +117,11 @@ namespace Commander.ViewModel
         {
             var marked = ActivePanel.SelectedFiles();
             var (left, right) = marked.Count == 2 ? (marked[0], marked[1]) : (_io1.SelectedFile, _io2.SelectedFile);
+            if (left is ArchiveEntryStructure || right is ArchiveEntryStructure)
+            {
+                _logger.Error(ArchivePath.NotAvailable);
+                return;
+            }
             bool IsFile(IMetadataFileStructure f) => f != null && !f.IsDirectory && f.Name != "..";
             if (!IsFile(left) || !IsFile(right) || left.FullName == right.FullName)
             {

@@ -29,7 +29,7 @@ namespace Commander.ViewModel
         }
 
         // Files dropped on this panel go into its current folder.
-        public Task DropFiles(IEnumerable<string> paths, bool move) => _proxy.DropFiles(paths, CurrentDir, move);
+        public Task DropFiles(IEnumerable<string> paths, bool move) => LocalAsync(() => _proxy.DropFiles(paths, CurrentDir, move))();
 
         public Func<string, bool> FilterPredicate()
         {
@@ -45,9 +45,28 @@ namespace Commander.ViewModel
 
         private void EnterIntoDir()
         {
-            if (SelectedFile != null && SelectedFile.IsDirectory)
+            if (SelectedFile == null)
+                return;
+            if (SelectedFile.IsDirectory || ArchivePath.Is(SelectedFile.FullName))
                 ActualPath = SelectedFile.FullName;
+            else if (InArchive)
+                Refuse();
         }
+
+        // True while the panel shows, or is about to show, the inside of an archive.
+        public bool InArchive => _files?.Any(f => f is ArchiveEntryStructure) == true || ArchivePath.Is(ActualPath);
+
+        private void Refuse() => _logger.Error(ArchivePath.NotAvailable);
+
+        // Wraps a command that works on real files only.
+        private Action Local(Action action) => () => { if (InArchive) Refuse(); else action(); };
+
+        private Func<Task> LocalAsync(Func<Task> action) => () =>
+        {
+            if (!InArchive) return action();
+            Refuse();
+            return Task.CompletedTask;
+        };
 
         private async Task ChooseDirectory()
         {
@@ -134,10 +153,15 @@ namespace Commander.ViewModel
                 if (delay > TimeSpan.Zero)
                     await Task.Delay(delay, listing.Token);
                 // The path box updates ActualPath on every keystroke; ignore paths that don't exist (yet).
-                if (!System.IO.Directory.Exists(path))
+                string archive = null;
+                if (!System.IO.Directory.Exists(path) && !ArchivePath.TryParse(path, out archive, out _))
                     return;
-                var space = Task.Run(() => _fileManager.GetSpace(path));
-                var files = await _fileManager.GetAllStructuresAsync(path);
+                var space = Task.Run(() => _fileManager.GetSpace(archive ?? path));
+                var files = archive == null
+                    ? await _fileManager.GetAllStructuresAsync(path)
+                    : (await Task.Run(() => ArchivePath.List(path)))?.Cast<IAbstractFileStructure>().ToList();
+                if (files == null)
+                    return;
                 if (hideHidden)
                     files = files.Where(f => f.Name == ".." || !f.Name.StartsWith('.')).ToList();
                 if (!string.IsNullOrEmpty(filter))
@@ -165,6 +189,23 @@ namespace Commander.ViewModel
             {
                 // e.g. access denied: say so instead of showing an empty folder (BUG-13).
                 _logger.Error(string.Format("Cannot open {0}: {1}", path, ex.Message));
+                if (!listing.IsCancellationRequested)
+                    LeaveBrokenArchive(path);
+            }
+        }
+
+        // A damaged archive: stay where the panel was, or go to its folder when there is nowhere to stay.
+        private void LeaveBrokenArchive(string path)
+        {
+            if (!ArchivePath.TryParse(path, out var archive, out _))
+                return;
+            var last = ActiveTab.Path;
+            if (ArchivePath.TryParse(last, out var same, out _) && same == archive)
+                ActualPath = System.IO.Path.GetDirectoryName(archive);
+            else
+            {
+                _actualPath = last;
+                OnPropertyChanged(nameof(ActualPath));
             }
         }
 

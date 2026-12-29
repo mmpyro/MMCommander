@@ -31,7 +31,7 @@ namespace Commander.Core
 
         private bool IsVaidPath(string value)
         {
-            return Directory.Exists(value);
+            return Directory.Exists(value) || ArchivePath.Is(value);
         }
 
         public IEnumerable<string> GetHistory()

@@ -61,7 +61,7 @@ namespace Commander.ViewModel
         public void RestoreTabs(IEnumerable<string> paths)
         {
             foreach (var p in paths ?? Enumerable.Empty<string>())
-                if (System.IO.Directory.Exists(p) && Tabs.All(t => t.Path != p))
+                if ((System.IO.Directory.Exists(p) || Core.ArchivePath.Is(p)) && Tabs.All(t => t.Path != p))
                     Tabs.Add(new PaneTab(p));
             RefreshTabCommands();
         }
