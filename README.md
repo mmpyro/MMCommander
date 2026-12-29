@@ -16,9 +16,11 @@ It uses .NET 10, Avalonia 12 and CommunityToolkit.Mvvm. The license is [MIT](LIC
 - A thumbnail view for image folders. See [Thumbnails](#thumbnails).
 - Search by file name, by text inside files, or both. Press Ctrl+F or Alt+F7. See [Search](docs/features/search.md).
 - A built-in file viewer on F3. See [File viewer](#file-viewer).
+- Batch rename with a live preview. See [Batch rename](#batch-rename).
+- Panels that refresh by themselves when files change. See [Panels](#panels-and-tabs).
 - Compare and synchronize directories. See [Compare](#compare-directories).
 - Compare two files side by side, edit both sides and save. See [Compare files](#compare-files).
-- Archives. Create zip (optionally AES-256), tar.gz and tar.bz2. Extract 7z, rar and more. See [Archives](#archives).
+- Archives. Create zip (optionally AES-256), tar.gz and tar.bz2. Extract 7z, rar and more. Browse an archive like a folder. See [Archives](#archives).
 - Themes and keys. Choose Dark or Black (OLED) and one of five accent colours, and change any key. See [Settings](#settings-and-themes).
 - Plugins that are plain .NET class libraries. See [Plugins](#plugins).
 
