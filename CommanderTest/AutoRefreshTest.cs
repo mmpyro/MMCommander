@@ -192,6 +192,22 @@ namespace CommanderTest
         }
 
         [AvaloniaTest]
+        public void Reload_SortedBySize_KeepsFoldersInSizeOrder()
+        {
+            Directory.CreateDirectory(In("asub"));
+            var panel = Open();
+            Item(panel, "asub").MetaData.FolderSize = 1000;
+            Item(panel, "sub").MetaData.FolderSize = 5;
+            panel.SortBy("Size");
+            Assert.That(Names(panel).Take(3), Is.EqualTo(new[] { "..", "sub", "asub" }));
+
+            File.WriteAllText(In("e.txt"), "");
+            Reload(panel);
+            Assert.That(Names(panel), Does.Contain("e.txt"));
+            Assert.That(Names(panel).Take(3), Is.EqualTo(new[] { "..", "sub", "asub" }));
+        }
+
+        [AvaloniaTest]
         public void Reload_FolderDeleted_LeavesThePanel()
         {
             var panel = Open();

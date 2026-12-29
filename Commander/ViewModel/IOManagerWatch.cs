@@ -83,7 +83,7 @@ namespace Commander.ViewModel
                 if (MustWait)
                     _watcher.Poke();
                 else
-                    Merge(Order(files, SortColumn, SortDescending));
+                    Merge(files);
             }
             catch (Exception ex)
             {
@@ -113,9 +113,14 @@ namespace Commander.ViewModel
                     // Shared, so marks survive and a folder size still being computed lands in the new entry.
                     listed[i].MetaData = before.MetaData;
                     if (listed[i].IsDirectory)
+                    {
+                        listed[i].MetaData.FolderSize = null;
                         changedDirs.Add(listed[i]);
+                    }
                 }
             }
+            // Only now: sorting by size needs the folder sizes carried over above.
+            listed = Order(listed, SortColumn, SortDescending);
             if (listed.Count == _files.Count && listed.Zip(_files, ReferenceEquals).All(same => same))
                 return;
 
@@ -145,7 +150,6 @@ namespace Commander.ViewModel
             }
             foreach (var dir in changedDirs)
             {
-                dir.MetaData.FolderSize = null;
                 if (dir.IsSelected() && AppSettings.Current.FolderSizes)
                     ComputeFolderSize(dir);
             }
