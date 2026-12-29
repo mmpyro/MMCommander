@@ -16,6 +16,15 @@ all files, **R** inverts the marks, and **T** marks all files of the same type.
 The panel with the blue border is the active panel. The toolbar, the menus and the F-key bar act on it. **Tab**
 switches between the panels.
 
+## Automatic refresh
+
+A panel follows its folder. When another program creates, deletes, renames or changes something there, the list
+updates by itself. Your marks, cursor, sort order, filter and scroll position stay. The update waits while a file
+operation or a drag is running. Subfolders are not watched.
+
+Some network drives send no change events. Press **Ctrl+R** to refresh there. You can turn automatic refresh off in
+[Settings](settings.md).
+
 ## Folder shortcuts
 
 Type a shortcut into the path box: `%temp%`, `%desktop%`, `%documents%`, `%programdata%`, `%pf%`, `%pf86%` or

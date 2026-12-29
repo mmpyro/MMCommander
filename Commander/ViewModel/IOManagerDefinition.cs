@@ -90,7 +90,8 @@ namespace Commander.ViewModel
                 _secondManager.LoadDrivers();
             });
 
-            RefreshCommand = new RelayCommand(FilterFiles);
+            // Stop first: a folder deleted and created again needs a new watcher.
+            RefreshCommand = new RelayCommand(() => { _watcher.Stop(); FilterFiles(); });
             ReverseSelectionCommand = new RelayCommand(ReversFileSelection);
             // Null when nothing is selected; the command then does nothing (BUG-33).
             SelectCommand = new RelayCommand<System.Collections.IList>(items =>
@@ -131,6 +132,7 @@ namespace Commander.ViewModel
                 IsActive = msg.ManagerName.Equals(_type.ToString(), StringComparison.OrdinalIgnoreCase));
             _messanger.Register<RefreshMessage>(this, (_, _) => Refresh());
 
+            InitWatcher();
             InitTabs(_actualPath);
             LoadDrivers();
             Refresh();

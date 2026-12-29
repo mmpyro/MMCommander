@@ -129,6 +129,7 @@ namespace Commander.ViewModel
             var path = ActualPath;
             var filter = Filter;
             var hideHidden = HideHidden;
+            _listings++;
             try
             {
                 if (delay > TimeSpan.Zero)
@@ -137,23 +138,13 @@ namespace Commander.ViewModel
                 if (!System.IO.Directory.Exists(path))
                     return;
                 var space = Task.Run(() => _fileManager.GetSpace(path));
-                var files = await _fileManager.GetAllStructuresAsync(path);
-                if (hideHidden)
-                    files = files.Where(f => f.Name == ".." || !f.Name.StartsWith('.')).ToList();
-                if (!string.IsNullOrEmpty(filter))
-                {
-                    try
-                    {
-                        files = await _syntaxParser.PerformAsync(filter, files.ToArray());
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.Error("Invalid filter: " + ex.Message);
-                    }
-                }
+                // Watch from before the read, so nothing changed meanwhile is missed.
+                Watch(path);
+                var files = await ListFiles(path, filter, hideHidden, quiet: false);
                 if (!listing.IsCancellationRequested)
                 {
-                    Files = new ObservableCollection<IMetadataFileStructure>(Order(files.Cast<IMetadataFileStructure>(), SortColumn, SortDescending));
+                    Files = new ObservableCollection<IMetadataFileStructure>(Order(files, SortColumn, SortDescending));
+                    _listedPath = path;
                     OnListed(path);
                     Space = await space;
                 }
@@ -163,9 +154,35 @@ namespace Commander.ViewModel
             }
             catch (Exception ex)
             {
+                // The old folder is still shown, so keep following it.
+                Watch(_listedPath);
                 // e.g. access denied: say so instead of showing an empty folder (BUG-13).
                 _logger.Error(string.Format("Cannot open {0}: {1}", path, ex.Message));
             }
+            finally
+            {
+                _listings--;
+            }
+        }
+
+        private async Task<List<IMetadataFileStructure>> ListFiles(string path, string filter, bool hideHidden, bool quiet)
+        {
+            var files = await _fileManager.GetAllStructuresAsync(path);
+            if (hideHidden)
+                files = files.Where(f => f.Name == ".." || !f.Name.StartsWith('.')).ToList();
+            if (!string.IsNullOrEmpty(filter))
+            {
+                try
+                {
+                    files = await _syntaxParser.PerformAsync(filter, files.ToArray());
+                }
+                catch (Exception ex)
+                {
+                    if (!quiet)
+                        _logger.Error("Invalid filter: " + ex.Message);
+                }
+            }
+            return files.Cast<IMetadataFileStructure>().ToList();
         }
 
         public void SetBusyApp()

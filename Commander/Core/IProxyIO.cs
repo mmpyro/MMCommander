@@ -22,6 +22,8 @@ namespace Commander.Core
         void RunAsAdmin(IMetadataFileStructure selectedFile);
         Task RenameFile(IMetadataFileStructure selectedFile);
         IIOManager Manager { set; }
+        // An operation holds the shared busy lock.
+        bool IsBusy { get; }
     }
 
     // The part of a panel that ProxyIO uses. Notify, Log*, SetBusyApp and UnsetBusyApp may be called from any thread.

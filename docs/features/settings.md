@@ -12,6 +12,7 @@ To open Settings, use **View → Settings…** or press **Ctrl+,** (⌘, on macO
 - Hidden files, folder sizes on Space, coloured icons, and a separate Ext column.
 - The default conflict policy.
 - The editor (F4) and the terminal (F9).
+- Refresh panels automatically, on or off (on by default).
 - The update check at startup, on or off.
 - All the keyboard shortcuts.
 
