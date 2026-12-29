@@ -77,14 +77,34 @@ namespace Commander.Controls
 
         private IOManager _sortSource;
 
+        // A reload may remove the focused row or tile; give the focus back to the cursor. Never takes it from elsewhere.
+        private Action OnReloading()
+        {
+            var list = Panel?.IsThumbnails == true ? (Control)ThumbList : DataGrid1;
+            if (!list.IsKeyboardFocusWithin)
+                return null;
+            return () => Dispatcher.UIThread.Post(() =>
+            {
+                var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+                if (focused == null || focused is Visual v && !v.IsAttachedToVisualTree())
+                    ((list == ThumbList && Panel?.SelectedFile != null ? ThumbList.ContainerFromItem(Panel.SelectedFile) : null) ?? list).Focus();
+            }, DispatcherPriority.Background);
+        }
+
         protected override void OnDataContextChanged(EventArgs e)
         {
             base.OnDataContextChanged(e);
             if (_sortSource != null)
+            {
                 _sortSource.PropertyChanged -= OnPanelPropertyChanged;
+                _sortSource.Reloading -= OnReloading;
+            }
             _sortSource = Panel;
             if (_sortSource != null)
+            {
                 _sortSource.PropertyChanged += OnPanelPropertyChanged;
+                _sortSource.Reloading += OnReloading;
+            }
             UpdateSortHeaders();
         }
 
@@ -203,6 +223,8 @@ namespace Commander.Controls
         private static FilePane _dragSource;
         private PointerPressedEventArgs _press;
         private Point _pressAt;
+
+        public static bool IsDragging => _dragSource != null;
 
         private async void OnPointerMoved(object sender, PointerEventArgs e)
         {

@@ -157,6 +157,10 @@
                                 <StackPanel><TextBlock Text="Calculate folder sizes"/><TextBlock Classes="hint" Text="In the background, when a folder is marked with Space"/></StackPanel>
                             </DockPanel>
                             <DockPanel>
+                                <ToggleSwitch Name="AutoRefreshSwitch" DockPanel.Dock="Right" OnContent="" OffContent="" IsChecked="{Binding Settings.AutoRefresh}"/>
+                                <StackPanel><TextBlock Text="Refresh panels automatically"/><TextBlock Classes="hint" Text="When files change outside the app"/></StackPanel>
+                            </DockPanel>
+                            <DockPanel>
                                 <ToggleSwitch DockPanel.Dock="Right" OnContent="" OffContent="" IsChecked="{Binding Settings.ColorIcons}"/>
                                 <StackPanel><TextBlock Text="Colour file icons by type"/><TextBlock Classes="hint" Text="Images, archives, configs, data"/></StackPanel>
                             </DockPanel>

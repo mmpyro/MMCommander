@@ -359,6 +359,8 @@ namespace Commander.Core
             return false;
         }
 
+        public bool IsBusy => _monitor.IsBusy;
+
         // Runs work on the thread pool; the busy lock is always released, even if work or the refresh throws (BUG-09).
         private Task RunBusy(Action work)
         {
