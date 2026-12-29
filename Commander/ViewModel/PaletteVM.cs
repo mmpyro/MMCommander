@@ -111,7 +111,7 @@ namespace Commander.ViewModel
         {
             var items = new List<(int score, PaletteItem item)>();
             var q = _query.Trim();
-            if (q.Length > 1 && Path.IsPathFullyQualified(q) && Directory.Exists(q))
+            if (q.Length > 1 && Path.IsPathFullyQualified(q) && (Directory.Exists(q) || ArchivePath.Is(q)))
                 items.Add((1000, new PaletteItem("Go to " + q, "folder", "path", () => _vm.ActivePanel.ActualPath = q)));
             foreach (var command in CommandRegistry.All)
             {

@@ -240,6 +240,11 @@ namespace Commander.Controls
             var paths = Panel?.SelectedFiles().Select(f => f.FullName).ToList();
             if (paths == null || paths.Count == 0)
                 return;
+            if (Panel.InArchive)
+            {
+                Panel.LogError(ArchivePath.NotAvailable);
+                return;
+            }
             _dragSource = this;
             try
             {

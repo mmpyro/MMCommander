@@ -20,6 +20,11 @@ namespace Commander.ViewModel.Commands
         {
             if (_ioManager1.SelectedFile == null || _ioManager2.SelectedFile == null)
                 throw new InvalidOperationException("Select a file in both panels first.");
+            if (_ioManager1.InArchive || _ioManager2.InArchive)
+            {
+                _ioManager1.LogError(Core.ArchivePath.NotAvailable);
+                return;
+            }
             string[] param = parameter.Split("-args", 2);
             var info = new ProcessStartInfo(param[0].Trim());
             if (param.Length > 1)
