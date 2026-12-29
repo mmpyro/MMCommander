@@ -6,7 +6,7 @@
         <StackPanel Spacing="14">
             <StackPanel Spacing="4">
                 <TextBlock Classes="title" Text="Find files"/>
-                <TextBlock Classes="muted" Text="Name or regex, matched against file names"/>
+                <TextBlock Classes="muted" Text="By file name, by text inside files, or both"/>
             </StackPanel>
             <StackPanel Spacing="6">
                 <TextBlock Classes="muted" FontSize="12" Text="Look in"/>
@@ -19,6 +19,14 @@
                 <TextBlock Classes="muted" FontSize="12" Text="Name"/>
                 <TextBox Name="PhraseBox" Text="{Binding Phrase}" FontFamily="{DynamicResource Font.Mono}" FontSize="12"
                          PlaceholderText="file name or regex, e.g. .*\.pdf"/>
+            </StackPanel>
+            <StackPanel Spacing="6">
+                <TextBlock Classes="muted" FontSize="12" Text="Containing text"/>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBox Name="TextPhraseBox" Text="{Binding Text}" FontFamily="{DynamicResource Font.Mono}" FontSize="12"
+                             PlaceholderText="optional, plain text"/>
+                    <CheckBox Grid.Column="1" IsChecked="{Binding MatchCase}" Content="Match case"/>
+                </Grid>
             </StackPanel>
             <WrapPanel ItemSpacing="18" LineSpacing="6">
                 <RadioButton Content="Contains" IsChecked="{Binding Contains}" GroupName="Match"/>

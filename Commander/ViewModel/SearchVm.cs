@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.Threading;
 using System.Threading.Tasks;
@@ -45,21 +46,37 @@ namespace Search.ViewModel
             if (Parameters == null)
                 return;
             var search = _search = new CancellationTokenSource();
+            // The worker only queues; the timer moves results and progress to the UI at most 10 times a second.
+            var found = new ConcurrentQueue<IAbstractFileStructure>();
+            int checkedFiles = 0;
+            void Flush()
+            {
+                while (found.TryDequeue(out var file))
+                    Files.Add(file);
+            }
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+            timer.Tick += (_, _) =>
+            {
+                if (search != _search)
+                    return;
+                Flush();
+                int count = Volatile.Read(ref checkedFiles);
+                Status = count == 1 ? "Searching… 1 file checked" : "Searching… " + count + " files checked";
+            };
             Files.Clear();
             Status = "Searching…";
             IsRunning = true;
+            string error = null;
             try
             {
                 var parameters = Parameters;
+                timer.Start();
                 await Task.Run(() =>
                 {
                     var directoryManager = new DirectoryManager(new FileFactory());
-                    directoryManager.OnFindFile += file =>
-                    {
-                        search.Token.ThrowIfCancellationRequested();
-                        Dispatcher.UIThread.Post(() => Files.Add(file));
-                    };
-                    directoryManager.SearchFiles(parameters);
+                    directoryManager.OnFindFile += found.Enqueue;
+                    directoryManager.OnFileChecked += count => Volatile.Write(ref checkedFiles, count);
+                    directoryManager.SearchFiles(parameters, search.Token);
                 }, search.Token);
             }
             catch (OperationCanceledException)
@@ -70,14 +87,20 @@ namespace Search.ViewModel
             }
             catch (Exception ex)
             {
-                Status = "[Error]: " + ex.Message;
+                error = "[Error]: " + ex.Message;
                 _logger.Error(ex);
             }
             finally
             {
-                // Set once, here only (BUG-14: it used to be toggled twice).
-                IsRunning = false;
-                Dispatcher.UIThread.Post(() => Status = Files.Count == 1 ? "1 file found" : Files.Count + " files found", DispatcherPriority.Background);
+                timer.Stop();
+                // A stopped search that a newer one replaced must not touch the new results.
+                if (search == _search)
+                {
+                    Flush();
+                    // Set once, here only (BUG-14: it used to be toggled twice).
+                    IsRunning = false;
+                    Status = error ?? (Files.Count == 1 ? "1 file found" : Files.Count + " files found");
+                }
             }
         }
 

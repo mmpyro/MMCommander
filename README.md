@@ -14,6 +14,7 @@ It uses .NET 10, Avalonia 12 and CommunityToolkit.Mvvm. The license is [MIT](LIC
 - A command palette. Press Ctrl+K (⌘K) and type a command, a file name or a path. See [Palette](#command-palette).
 - A filter language, for example `ext -> (png, pdf) & name like report`. See [Filter](#filter).
 - A thumbnail view for image folders. See [Thumbnails](#thumbnails).
+- Search by file name, by text inside files, or both. Press Ctrl+F or Alt+F7. See [Search](docs/features/search.md).
 - Compare and synchronize directories. See [Compare](#compare-directories).
 - Compare two files side by side, edit both sides and save. See [Compare files](#compare-files).
 - Archives. Create zip (optionally AES-256), tar.gz and tar.bz2. Extract 7z, rar and more. See [Archives](#archives).

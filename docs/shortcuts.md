@@ -75,7 +75,7 @@ Commands without a key run from the [command palette](features/palette.md) (Ctrl
 |---|---|---|
 | Command palette | Ctrl+K | ⌘K, ⌃K |
 | Plugins… | Ctrl+P | ⌘P, ⌃P |
-| Search files… | — | — |
+| Search files… | Ctrl+F, Alt+F7 | ⌘F, ⌃F, ⌥F7 |
 | Compare directories | Shift+F2 | ⇧F2 |
 | Compare files | Shift+F3 | ⇧F3 |
 | Synchronize directories | — | — |

@@ -84,6 +84,10 @@ namespace IOLib
             _fileInfo = new FileInfo(fullName);    
         }
 
+        // Set by a text search: the first matching line and its text.
+        public int LineNumber { get; set; }
+        public string Preview { get; set; }
+
         public override void Delete()
         {
             File.SetAttributes(FullName, FileAttributes.Normal);

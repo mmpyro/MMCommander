@@ -70,7 +70,11 @@ namespace Commander.ViewModel
             SyntaxCommand = new RelayCommand(() => Shell.Open(syntaxPath));
             DuplicateCommand = new RelayCommand(DuplicateCommanders);
 
-            SearchCommand = new RelayCommand(() => WindowHost.Show(() => new SearchWindow(_io1, _logger)));
+            SearchCommand = new RelayCommand(() =>
+            {
+                var panel = ActivePanel; // results open in the panel the search started from
+                WindowHost.Show(() => new SearchWindow(panel, _logger));
+            });
             var messanger = WeakReferenceMessenger.Default;
             messanger.Register<WindowCloseEventArgs>(this, (_, _) => OnClose());
             messanger.Register<PulseMessage>(this, (_, _) => Dispatcher.UIThread.Post(() => IsBusy = true));
