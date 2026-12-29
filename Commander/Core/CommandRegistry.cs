@@ -83,6 +83,7 @@ namespace Commander.Core
             P("copy", "Copy to other pane", FileOps, p => p.CopyCommand, "F5", "C"),
             P("copyHere", "Copy within this pane", FileOps, p => p.CopyHereCommand, "Shift+F5"),
             P("rename", "Rename", FileOps, p => p.RenameCommand, "Shift+F6", "F2"),
+            P("batchRename", "Batch rename…", FileOps, p => p.BatchRenameCommand, "Ctrl+F2"),
             P("move", "Move to other pane", FileOps, p => p.MoveCommand, "F6", "M"),
             P("newFolder", "New folder", FileOps, p => p.CreateDirCommand, "F7", "F1"),
             P("delete", "Delete (to Trash)", FileOps, p => p.DeleteFileCommand, "F8", "Delete"),

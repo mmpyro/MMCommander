@@ -25,6 +25,20 @@ operation or a drag is running. Subfolders are not watched.
 Some network drives send no change events. Press **Ctrl+R** to refresh there. You can turn automatic refresh off in
 [Settings](settings.md).
 
+## Batch rename
+
+**Ctrl+F2**, or **File > Batch rename…**, renames the marked files and folders. Without marks it renames the one
+under the cursor.
+
+- **Find** and **Replace with** change the name, not the extension. You can use a regular expression (`$1` is the
+  first group) and ignore case.
+- **Name template** builds the new name. `[N]` is the name after find and replace, `[E]` is the extension, and `[C]`
+  is a counter. You set the counter start, step and digits.
+
+The preview shows each old and new name. A name that is empty, invalid or already taken shows the reason, and
+**Rename** stays disabled. Swapping names and changing only the letter case both work. If one rename fails, the app
+puts the old names back and logs what happened.
+
 ## Folder shortcuts
 
 Type a shortcut into the path box: `%temp%`, `%desktop%`, `%documents%`, `%programdata%`, `%pf%`, `%pf86%` or

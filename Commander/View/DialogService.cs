@@ -40,6 +40,9 @@ namespace Commander.View
             return request;
         }
 
+        public Task<IReadOnlyList<RenameRow>> AskBatchRename(IReadOnlyList<RenameItem> items, IReadOnlyCollection<string> existing) =>
+            WindowHost.ShowDialog<IReadOnlyList<RenameRow>>(() => new BatchRenameWindow(items, existing));
+
         public void ShowProgress(TransferJob job) => WindowHost.Show(() => new ProgressDialog(job));
 
         public Task<ZipParameters> AskZip(string directory) =>

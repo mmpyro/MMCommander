@@ -104,6 +104,7 @@
                         <MenuItem Header="New folder" InputGesture="{Binding KeyMap[newFolder]}" Command="{Binding ActivePanel.CreateDirCommand}"/>
                         <MenuItem Header="New file" InputGesture="{Binding KeyMap[newFile]}" Command="{Binding ActivePanel.CreateFileCommand}"/>
                         <MenuItem Header="Rename" InputGesture="{Binding KeyMap[rename]}" Command="{Binding ActivePanel.RenameCommand}"/>
+                        <MenuItem Header="Batch rename…" InputGesture="{Binding KeyMap[batchRename]}" Command="{Binding ActivePanel.BatchRenameCommand}"/>
                         <MenuItem Header="Copy to other pane" InputGesture="{Binding KeyMap[copy]}" Command="{Binding ActivePanel.CopyCommand}"/>
                         <MenuItem Header="Copy within this pane" InputGesture="{Binding KeyMap[copyHere]}" Command="{Binding ActivePanel.CopyHereCommand}"/>
                         <MenuItem Header="Move to other pane" InputGesture="{Binding KeyMap[move]}" Command="{Binding ActivePanel.MoveCommand}"/>

@@ -36,6 +36,9 @@ namespace Commander.Core
         /// <returns>Null when cancelled.</returns>
         Task<DeleteRequest> AskDelete(DeleteDialogModel model);
 
+        /// <returns>The rows to rename, or null when cancelled.</returns>
+        Task<IReadOnlyList<RenameRow>> AskBatchRename(IReadOnlyList<RenameItem> items, IReadOnlyCollection<string> existing);
+
         // Non-modal progress window for a queued job.
         void ShowProgress(TransferJob job);
 
