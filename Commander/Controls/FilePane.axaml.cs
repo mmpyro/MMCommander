@@ -77,14 +77,34 @@ namespace Commander.Controls
 
         private IOManager _sortSource;
 
+        // A reload may remove the focused row or tile; give the focus back to the cursor. Never takes it from elsewhere.
+        private Action OnReloading()
+        {
+            var list = Panel?.IsThumbnails == true ? (Control)ThumbList : DataGrid1;
+            if (!list.IsKeyboardFocusWithin)
+                return null;
+            return () => Dispatcher.UIThread.Post(() =>
+            {
+                var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+                if (focused == null || focused is Visual v && !v.IsAttachedToVisualTree())
+                    ((list == ThumbList && Panel?.SelectedFile != null ? ThumbList.ContainerFromItem(Panel.SelectedFile) : null) ?? list).Focus();
+            }, DispatcherPriority.Background);
+        }
+
         protected override void OnDataContextChanged(EventArgs e)
         {
             base.OnDataContextChanged(e);
             if (_sortSource != null)
+            {
                 _sortSource.PropertyChanged -= OnPanelPropertyChanged;
+                _sortSource.Reloading -= OnReloading;
+            }
             _sortSource = Panel;
             if (_sortSource != null)
+            {
                 _sortSource.PropertyChanged += OnPanelPropertyChanged;
+                _sortSource.Reloading += OnReloading;
+            }
             UpdateSortHeaders();
         }
 
@@ -194,15 +214,19 @@ namespace Commander.Controls
             if (sender == DataGrid1 && e.ClickCount == 2 && point.Properties.IsRightButtonPressed)
                 Execute(Panel?.SelectCommand, DataGrid1.SelectedItems);
             var source = e.Source as Visual;
-            var onItem = source?.FindAncestorOfType<DataGridRow>(true) != null || source?.FindAncestorOfType<ListBoxItem>(true) != null;
-            _press = point.Properties.IsLeftButtonPressed && e.ClickCount == 1 && onItem ? e : null;
+            var item = (Control)source?.FindAncestorOfType<DataGridRow>(true) ?? source?.FindAncestorOfType<ListBoxItem>(true);
+            _pressFile = item?.DataContext as IMetadataFileStructure;
+            _press = point.Properties.IsLeftButtonPressed && e.ClickCount == 1 && _pressFile != null ? e : null;
             _pressAt = point.Position;
         }
 
         // The pane a drag started from; dropping back onto it would only copy files onto themselves.
         private static FilePane _dragSource;
         private PointerPressedEventArgs _press;
+        private IMetadataFileStructure _pressFile;
         private Point _pressAt;
+
+        public static bool IsDragging => _dragSource != null;
 
         private async void OnPointerMoved(object sender, PointerEventArgs e)
         {
@@ -214,10 +238,14 @@ namespace Commander.Controls
             if (Math.Abs(moved.X) < 6 && Math.Abs(moved.Y) < 6)
                 return;
             _press = null;
-            // By now the press has moved the cursor to the row, so this is the marked files or that row.
-            var paths = Panel?.SelectedFiles().Select(f => f.FullName).ToList();
+            var paths = Panel?.DraggedFiles(_pressFile).Select(f => f.FullName).ToList();
             if (paths == null || paths.Count == 0)
                 return;
+            if (Panel.InArchive)
+            {
+                Panel.LogError(ArchivePath.NotAvailable);
+                return;
+            }
             _dragSource = this;
             try
             {
@@ -261,6 +289,8 @@ namespace Commander.Controls
             if (e.DragEffects == DragDropEffects.None)
                 return;
             var move = e.DragEffects == DragDropEffects.Move;
+            // The transfer job deletes the originals. Reporting Move would let the source delete them before the dialog is answered.
+            e.DragEffects = DragDropEffects.Copy;
             WeakReferenceMessenger.Default.Send(new FocusMessage { ManagerName = GridName });
             // Let the drag end before the copy dialog opens.
             Dispatcher.UIThread.Post(async () =>

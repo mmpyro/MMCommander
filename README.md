@@ -14,9 +14,13 @@ It uses .NET 10, Avalonia 12 and CommunityToolkit.Mvvm. The license is [MIT](LIC
 - A command palette. Press Ctrl+K (⌘K) and type a command, a file name or a path. See [Palette](#command-palette).
 - A filter language, for example `ext -> (png, pdf) & name like report`. See [Filter](#filter).
 - A thumbnail view for image folders. See [Thumbnails](#thumbnails).
+- Search by file name, by text inside files, or both. Press Ctrl+F or Alt+F7. See [Search](docs/features/search.md).
+- A built-in file viewer on F3. See [File viewer](#file-viewer).
+- Batch rename with a live preview. See [Batch rename](#batch-rename).
+- Panels that refresh by themselves when files change. See [Panels](#panels-and-tabs).
 - Compare and synchronize directories. See [Compare](#compare-directories).
 - Compare two files side by side, edit both sides and save. See [Compare files](#compare-files).
-- Archives. Create zip (optionally AES-256), tar.gz and tar.bz2. Extract 7z, rar and more. See [Archives](#archives).
+- Archives. Create zip (optionally AES-256), tar.gz and tar.bz2. Extract 7z, rar and more. Browse an archive like a folder. See [Archives](#archives).
 - Themes and keys. Choose Dark or Black (OLED) and one of five accent colours, and change any key. See [Settings](#settings-and-themes).
 - Plugins that are plain .NET class libraries. See [Plugins](#plugins).
 
@@ -50,7 +54,9 @@ Each panel has these parts:
 
 Space or Insert marks the file under the cursor, and the footer adds up the marked files. The panel with the blue border is the active panel. The toolbar, the menus and the F-key bar act on it. Tab switches between the panels.
 
-To sort a panel, click a column header (Name, Ext, Size or Modified). Click it again to reverse the order. The keys are Ctrl+F3 to Ctrl+F6, and View → Sort by has the same commands. The ".." entry stays at the top, and folders stay above files. Each panel keeps its sort until you close the app.
+To sort a panel, click a column header (Name, Ext, Size or Modified). Click it again to reverse the order. The keys are Ctrl+Shift+A (name), E (extension), S (size) and M (modified), and View → Sort by has the same commands. The ".." entry stays at the top, and folders stay above files. Each panel keeps its sort until you close the app.
+
+A panel updates by itself when files in its folder change outside the app. You can turn this off in Settings.
 
 ### Copy and move
 
@@ -69,6 +75,10 @@ Then the copy runs as a job in a progress window. In that window you can pause t
 
 F8 moves the files to the Trash: the Windows Recycle Bin, macOS `~/.Trash` or the Linux freedesktop Trash. Shift+F8 deletes them permanently.
 
+### Batch rename
+
+**Ctrl+F2** renames all marked files at once. Use find and replace (plain text or a regular expression) and a name template with `[N]` (name), `[E]` (extension) and `[C]` (counter). A preview shows each new name before anything changes. Existing files are never overwritten.
+
 ### Command palette
 
 ![Ctrl+K command palette](docs/images/palette.png)
@@ -80,6 +90,10 @@ Press **Ctrl+K** (⌘K on macOS). Type part of a command name, a file name in th
 ![Filter ext -> (png, pdf)](docs/images/filter.png)
 
 Type an expression into the filter box above the list. [Filter language](#filter-language) gives the syntax.
+
+### File viewer
+
+**F3** shows the file under the cursor in a read-only window: images, text or hex. **Alt+Down** and **Alt+Up** show the next and previous file. **Ctrl+F** finds text, **H** switches text and hex, **F4** edits and **Esc** closes. **Alt+F3** or **E** opens the file with its default app. See [the viewer page](docs/features/viewer.md).
 
 ### Thumbnails
 
@@ -173,6 +187,9 @@ Type a shortcut into the path box: `%temp%`, `%desktop%`, `%documents%`, `%progr
 | 7z, rar, gz | no | yes |
 
 The app does not extract an entry that would land outside the target folder (zip-slip).
+
+**Enter** on an archive opens it like a folder, and **F5** copies files out of it. Browsing is read-only: the app never
+writes into an archive.
 
 ## Configuration
 

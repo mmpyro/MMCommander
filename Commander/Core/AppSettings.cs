@@ -39,6 +39,7 @@ namespace Commander.Core
         private string _editorCommand = "";
         private string _terminalCommand = "";
         private bool _checkForUpdates = true;
+        private bool _autoRefresh = true;
 
         public ThemeChoice Theme { get => _theme; set => SetProperty(ref _theme, value); }
         public string Accent { get => _accent; set => SetProperty(ref _accent, Accents.Contains(value) ? value : Accents[0]); }
@@ -61,6 +62,8 @@ namespace Commander.Core
         // Off: no network call at startup; Help → Check for updates still works.
         public bool CheckForUpdates { get => _checkForUpdates; set => SetProperty(ref _checkForUpdates, value); }
 
+        public bool AutoRefresh { get => _autoRefresh; set => SetProperty(ref _autoRefresh, value); }
+
         public double RowHeight => _comfortable ? 34 : 28;
 
         private static readonly (string key, Func<AppSettings, string> get, Action<AppSettings, string> set)[] Fields =
@@ -80,6 +83,7 @@ namespace Commander.Core
             ("tools.editor", s => s.EditorCommand, (s, v) => s.EditorCommand = v),
             ("tools.terminal", s => s.TerminalCommand, (s, v) => s.TerminalCommand = v),
             ("updates.check", s => Bool(s.CheckForUpdates), (s, v) => s.CheckForUpdates = v != "false"),
+            ("panels.autoRefresh", s => Bool(s.AutoRefresh), (s, v) => s.AutoRefresh = v != "false"),
         };
 
         private static string Bool(bool b) => b ? "true" : "false";

@@ -27,7 +27,8 @@ folder, and the license is MIT.
 
 -   :material-view-split-vertical: **[Panels and tabs](features/panels.md)**
 
-    Two panels, folder tabs with their own history, a breadcrumb you can click, and a footer with the marked size.
+    Two panels, folder tabs with their own history, and a breadcrumb you can click. The panels refresh by themselves,
+    and Ctrl+F2 renames many files at once.
 
 -   :material-content-copy: **[Copy, move and delete](features/copy.md)**
 
@@ -35,7 +36,11 @@ folder, and the license is MIT.
 
 -   :material-magnify: **[Search](features/search.md)**
 
-    Find files by name or regular expression, in one folder or with its subfolders. Then go to a result.
+    Ctrl+F finds files by name, regular expression or the text inside them, in one folder or with its subfolders.
+
+-   :material-file-eye-outline: **[File viewer](features/viewer.md)**
+
+    F3 shows images, text or hex inside the app.
 
 -   :material-filter-variant: **[Filter language](features/filter.md)**
 
@@ -47,7 +52,7 @@ folder, and the license is MIT.
 
 -   :material-zip-box-outline: **[Archives](features/archives.md)**
 
-    Create zip (optionally AES-256), tar.gz and tar.bz2; extract 7z, rar and more.
+    Create zip (optionally AES-256), tar.gz and tar.bz2; extract 7z, rar and more. Enter opens an archive like a folder.
 
 -   :material-image-multiple-outline: **[Thumbnails](features/thumbnails.md)**
 

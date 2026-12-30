@@ -1088,7 +1088,10 @@ namespace CommanderTest
         public void ShiftDropFile_OnOtherPane_OpensMoveDialog_AndMoves()
         {
             Open(_root, _dest);
+            DragDropEffects? reported = null;
+            _window.AddHandler(DragDrop.DropEvent, (_, e) => reported = e.DragEffects, Avalonia.Interactivity.RoutingStrategies.Bubble, true);
             DropOn(Grid(2), RawInputModifiers.Shift, Path.Combine(_root, "file.txt"));
+            Assert.That(reported, Is.EqualTo(DragDropEffects.Copy), "Move would let the source delete its file while the dialog is open");
             Assert.That(((CopyDialog)Dialog<CopyDialog>()).FindControl<TextBlock>("TitleText").Text, Is.EqualTo("Move 1 item"));
             Answer<CopyDialog>(Avalonia.Input.Key.Enter);
             PumpUntil(() => RowNames(2).Contains("file.txt"));
@@ -1167,6 +1170,20 @@ namespace CommanderTest
             Assert.That(File.ReadAllText(Path.Combine(_dest, "file.txt")), Is.EqualTo("hello"));
             Assert.That(File.Exists(Path.Combine(_root, "file.txt")), Is.True, "paste copies, never moves");
             Assert.That(Errors(), Is.Empty);
+        }
+
+        // An unmarked file under the mouse goes alone; a marked one takes all marked files; ".." is never dragged.
+        [AvaloniaTest]
+        public void DraggedFiles_FollowTheGrabbedRow()
+        {
+            Open(_root, _dest);
+            IMetadataFileStructure File1(string name) => _vm.Io1.Files.Single(f => f.Name == name);
+            string[] Dragged(string name) => _vm.Io1.DraggedFiles(File1(name)).Select(f => f.Name).ToArray();
+            File1("child").PermanentSelect();
+            File1("notes.md").PermanentSelect();
+            Assert.That(Dragged("file.txt"), Is.EqualTo(new[] { "file.txt" }));
+            Assert.That(Dragged("notes.md"), Is.EquivalentTo(new[] { "child", "notes.md" }));
+            Assert.That(Dragged(".."), Is.Empty);
         }
 
         // The tile list got the same press/drag handlers as the grid: a drag of a tile must not break anything.

@@ -89,6 +89,11 @@ namespace Commander
         protected override void OnClosed(EventArgs e)
         {
             WeakReferenceMessenger.Default.Send(new WindowCloseEventArgs());
+            if (DataContext is MainVM vm)
+            {
+                vm.Io1.StopWatching();
+                vm.Io2.StopWatching();
+            }
             base.OnClosed(e);
         }
     }

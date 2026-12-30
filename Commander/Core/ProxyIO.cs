@@ -11,7 +11,7 @@ using ZipLib;
 
 namespace Commander.Core
 {
-    public class ProxyIO : IProxyIO
+    public partial class ProxyIO : IProxyIO
     {
         private readonly IFileSystemManager _fileManager;
         private readonly IStateMonitor _monitor;
@@ -77,7 +77,8 @@ namespace Commander.Core
                 options.Include = _ioManager.FilterPredicate();
             var verb = move ? "Moving" : "Copying";
             var paths = items.Select(f => f.FullName).ToList();
-            var job = new TransferJob(verb, destination, j =>
+            var entries = items.OfType<ArchiveEntryStructure>().ToList();
+            var job = entries.Count > 0 ? ExtractJob(entries, destination, options) : new TransferJob(verb, destination, j =>
             {
                 Busy();
                 try
@@ -212,6 +213,44 @@ namespace Commander.Core
             {
                 _ioManager.LogError(ex, string.Format("Cannot rename {0} to {1}", oldName, newName));
             }
+            _ioManager.FilterFiles();
+        }
+
+        public async Task BatchRename(IEnumerable<IMetadataFileStructure> files)
+        {
+            var selected = files.Where(f => f.Name != "..").ToList();
+            if (selected.Count == 0)
+            {
+                _ioManager.LogError("Nothing selected.");
+                return;
+            }
+            var folder = Path.GetDirectoryName(selected[0].FullName);
+            List<string> existing;
+            try
+            {
+                existing = Directory.EnumerateFileSystemEntries(folder).Select(Path.GetFileName).ToList();
+            }
+            catch (Exception ex)
+            {
+                _ioManager.LogError(ex, "Cannot read " + folder);
+                return;
+            }
+            var plan = await _dialogs.AskBatchRename(selected.Select(f => new RenameItem(f.Name, f.IsDirectory)).ToList(), existing);
+            if (plan == null || !Enter())
+                return;
+            await RunBusy(() =>
+            {
+                int failed = 0;
+                var renamed = IOLib.BatchRename.Execute(folder, plan, e => { failed++; _ioManager.LogError(e); });
+                if (failed == 0)
+                {
+                    foreach (var row in plan)
+                        _ioManager.LogDebug(string.Format("Rename {0} to {1}", row.Name, row.NewName));
+                    _ioManager.LogInfo(string.Format("{0} renamed.", renamed));
+                }
+                else
+                    _ioManager.LogError(string.Format("Batch rename failed. {0} of {1} items kept a new name.", renamed, plan.Count));
+            });
             _ioManager.FilterFiles();
         }
 
@@ -358,6 +397,8 @@ namespace Commander.Core
             _ioManager.LogError("Another operation is in progress.");
             return false;
         }
+
+        public bool IsBusy => _monitor.IsBusy;
 
         // Runs work on the thread pool; the busy lock is always released, even if work or the refresh throws (BUG-09).
         private Task RunBusy(Action work)

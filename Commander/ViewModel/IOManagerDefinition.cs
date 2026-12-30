@@ -63,25 +63,27 @@ namespace Commander.ViewModel
             _pathResolver = pathResolver;
             _dialogs = dialogs;
             ChooseDirCommand = new AsyncRelayCommand(ChooseDirectory);
-            RootDirCommand = new RelayCommand(() => { if (Directory.Exists(ActualPath)) ActualPath = Path.GetPathRoot(Path.GetFullPath(ActualPath)); });
+            RootDirCommand = new RelayCommand(() => { if (Directory.Exists(ActualPath) || ArchivePath.Is(ActualPath)) ActualPath = Path.GetPathRoot(Path.GetFullPath(ActualPath)); });
             ParentDirCommand = new RelayCommand(() =>
             {
-                var dir = Directory.Exists(ActualPath) ? Directory.GetParent(ActualPath) : null;
+                var dir = Directory.Exists(ActualPath) || ArchivePath.Is(ActualPath)
+                    ? Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(ActualPath))) : null;
                 if (dir != null)
-                    ActualPath = dir.FullName;
+                    ActualPath = dir;
             });
             // Concurrent: F5 again while a copy runs adds another job to the queue.
             var concurrent = AsyncRelayCommandOptions.AllowConcurrentExecutions;
-            DeleteFileCommand = new AsyncRelayCommand(() => _proxy.DeleteFile(SelectedFiles()), concurrent);
-            DeletePermanentCommand = new AsyncRelayCommand(() => _proxy.DeleteFile(SelectedFiles(), permanent: true), concurrent);
+            DeleteFileCommand = new AsyncRelayCommand(LocalAsync(() => _proxy.DeleteFile(SelectedFiles())), concurrent);
+            DeletePermanentCommand = new AsyncRelayCommand(LocalAsync(() => _proxy.DeleteFile(SelectedFiles(), permanent: true)), concurrent);
             CurrentOperation = string.Empty;
-            CreateDirCommand = new AsyncRelayCommand(_proxy.CreateDirectory);
-            CreateFileCommand = new AsyncRelayCommand(_proxy.CreateFile);
-            ZipCommand = new AsyncRelayCommand(_proxy.ZipFiles);
+            CreateDirCommand = new AsyncRelayCommand(LocalAsync(_proxy.CreateDirectory));
+            CreateFileCommand = new AsyncRelayCommand(LocalAsync(_proxy.CreateFile));
+            ZipCommand = new AsyncRelayCommand(LocalAsync(_proxy.ZipFiles));
             EnterIntoDirCommand = new RelayCommand(EnterIntoDir);
-            RunFileCommand = new RelayCommand(() => _proxy.Run(SelectedFile));
-            RunAsAdminCommand = new RelayCommand(() => _proxy.RunAsAdmin(SelectedFile));
-            NotepadCommand = new RelayCommand(() => Shell.TryRun(Shell.Resolve(AppSettings.Current.EditorCommand, Shell.EditorDefault(_configReader)), SelectedFile.FullName, ActualPath, _logger));
+            RunFileCommand = new RelayCommand(Local(() => _proxy.Run(SelectedFile)));
+            ViewCommand = new RelayCommand(Local(View));
+            RunAsAdminCommand = new RelayCommand(Local(() => _proxy.RunAsAdmin(SelectedFile)));
+            NotepadCommand = new RelayCommand(Local(() => Shell.TryRun(Shell.Resolve(AppSettings.Current.EditorCommand, Shell.EditorDefault(_configReader)), SelectedFile.FullName, ActualPath, _logger)));
             AddShortCutsCommand = new RelayCommand(() => _shortcutManager.Add(ActualPath));
             
             RefreshDriveCommand = new RelayCommand(() =>
@@ -90,7 +92,8 @@ namespace Commander.ViewModel
                 _secondManager.LoadDrivers();
             });
 
-            RefreshCommand = new RelayCommand(FilterFiles);
+            // Stop first: a folder deleted and created again needs a new watcher.
+            RefreshCommand = new RelayCommand(() => { _watcher.Stop(); FilterFiles(); });
             ReverseSelectionCommand = new RelayCommand(ReversFileSelection);
             // Null when nothing is selected; the command then does nothing (BUG-33).
             SelectCommand = new RelayCommand<System.Collections.IList>(items =>
@@ -100,7 +103,7 @@ namespace Commander.ViewModel
                 foreach (IMetadataFileStructure item in items)
                 {
                     item.SelectFile();
-                    if (item.IsDirectory && item.Name != ".." && item.IsSelected() && item.MetaData.FolderSize == null && AppSettings.Current.FolderSizes)
+                    if (item.IsDirectory && item.Name != ".." && item.IsSelected() && item.MetaData.FolderSize == null && AppSettings.Current.FolderSizes && item is not ArchiveEntryStructure)
                         ComputeFolderSize(item);
                 }
                 CountSelectedFiles();
@@ -112,25 +115,38 @@ namespace Commander.ViewModel
             SortByExtCommand = new RelayCommand(() => SortBy("Ext"));
             SortBySizeCommand = new RelayCommand(() => SortBy("Size"));
             SortByModifiedCommand = new RelayCommand(() => SortBy("Modified"));
-            CopyCommand = new AsyncRelayCommand(() => _proxy.CopyFile(SelectedFiles(), SeccondManagerCurrentDir), concurrent);
-            CopyHereCommand = new AsyncRelayCommand(() => _proxy.CopyFile(SelectedFiles(), CurrentDir, ConflictPolicy.KeepBoth), concurrent);
-            MoveCommand = new AsyncRelayCommand(() => _proxy.MoveFile(SelectedFiles(), SeccondManagerCurrentDir), concurrent);
+            // Copying out of an archive is allowed, into one is not.
+            CopyCommand = new AsyncRelayCommand(() =>
+            {
+                if (!_secondManager.InArchive) return _proxy.CopyFile(SelectedFiles(), SeccondManagerCurrentDir);
+                Refuse();
+                return System.Threading.Tasks.Task.CompletedTask;
+            }, concurrent);
+            CopyHereCommand = new AsyncRelayCommand(LocalAsync(() => _proxy.CopyFile(SelectedFiles(), CurrentDir, ConflictPolicy.KeepBoth)), concurrent);
+            MoveCommand = new AsyncRelayCommand(LocalAsync(() =>
+            {
+                if (!_secondManager.InArchive) return _proxy.MoveFile(SelectedFiles(), SeccondManagerCurrentDir);
+                Refuse();
+                return System.Threading.Tasks.Task.CompletedTask;
+            }), concurrent);
             ShowSortcutsCommand = new AsyncRelayCommand(ShowShortcutsWindow);
             HistoryCommand = new AsyncRelayCommand(ShowHistory);
-            ConsoleRunCommand = new RelayCommand(() => Shell.TryRun(Shell.Resolve(AppSettings.Current.TerminalCommand, Shell.TerminalDefault(_configReader)), ActualPath, ActualPath, _logger));
-            InfoCommand = new RelayCommand(() => WindowHost.Show(() => new InfoWindow(SelectedFile)));
-            RenameCommand = new AsyncRelayCommand(() => _proxy.RenameFile(SelectedFile));
-            UnZipCommand = new AsyncRelayCommand(_proxy.UnZipFiles);
-            PluginCommand = new RelayCommand(ShowPluginWindow);
+            ConsoleRunCommand = new RelayCommand(Local(() => Shell.TryRun(Shell.Resolve(AppSettings.Current.TerminalCommand, Shell.TerminalDefault(_configReader)), ActualPath, ActualPath, _logger)));
+            InfoCommand = new RelayCommand(Local(() => WindowHost.Show(() => new InfoWindow(SelectedFile))));
+            RenameCommand = new AsyncRelayCommand(LocalAsync(() => _proxy.RenameFile(SelectedFile)));
+            BatchRenameCommand = new AsyncRelayCommand(LocalAsync(() => _proxy.BatchRename(SelectedFiles())));
+            UnZipCommand = new AsyncRelayCommand(LocalAsync(_proxy.UnZipFiles));
+            PluginCommand = new RelayCommand(Local(ShowPluginWindow));
             SwitchFocusCommand = new RelayCommand(SwitchFocus);
-            TreeWindowCommand = new RelayCommand(ShowTreeWindow);
-            CopyToClipboardCommand = new AsyncRelayCommand(() => _dialogs.SetClipboardFiles(SelectedFiles().Select(t => t.FullName)));
-            PasteToClipboardCommand = new AsyncRelayCommand(() => _proxy.PasteFromClipboard(CurrentDir));
+            TreeWindowCommand = new RelayCommand(Local(ShowTreeWindow));
+            CopyToClipboardCommand = new AsyncRelayCommand(LocalAsync(() => _dialogs.SetClipboardFiles(SelectedFiles().Select(t => t.FullName))));
+            PasteToClipboardCommand = new AsyncRelayCommand(LocalAsync(() => _proxy.PasteFromClipboard(CurrentDir)));
 
             _messanger.Register<FocusMessage>(this, (_, msg) =>
                 IsActive = msg.ManagerName.Equals(_type.ToString(), StringComparison.OrdinalIgnoreCase));
             _messanger.Register<RefreshMessage>(this, (_, _) => Refresh());
 
+            InitWatcher();
             InitTabs(_actualPath);
             LoadDrivers();
             Refresh();
@@ -167,6 +183,7 @@ namespace Commander.ViewModel
         public ICommand InfoCommand { get; set; }
         public ICommand RenameCommand { get; set; }
         public ICommand UnZipCommand { get; set; }
+        public ICommand BatchRenameCommand { get; set; }
         public ICommand PluginCommand { get; set; }
         public ICommand SwitchFocusCommand { get; set; }
         public ICommand TreeWindowCommand { get; set; }

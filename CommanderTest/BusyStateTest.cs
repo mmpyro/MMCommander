@@ -1,7 +1,10 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using Avalonia.Headless.NUnit;
+using Avalonia.Threading;
 using Commander.Core;
+using Commander.View;
 using Commander.ViewModel;
 using LogLib;
 using NUnit.Framework;
@@ -23,6 +26,23 @@ namespace CommanderTest
             Assert.That(b.Enter(), Is.True, "another monitor is independent");
             a.Exit();
             Assert.That(a.Enter(), Is.True, "free again after exit");
+        }
+
+        // The dialog may open before the worker starts (slow machine): the job's state change must not touch it off the UI thread.
+        [AvaloniaTest]
+        public void Job_StartingWithProgressDialogOpen_RunsAndClosesDialog()
+        {
+            bool ran = false;
+            var job = new TransferJob("Copying", "/dest", _ => ran = true);
+            var dialog = new ProgressDialog(job);
+            dialog.Show();
+
+            var done = new JobQueue(new StateMonitor()).Enqueue(job);
+
+            Assert.That(done.Wait(TimeSpan.FromSeconds(30)), Is.True, "job completes");
+            Assert.That(ran, Is.True, "the work was done");
+            Dispatcher.UIThread.RunJobs();
+            Assert.That(dialog.IsVisible, Is.False, "dialog closes itself");
         }
 
         // Toggling mode/recursive starts a new scan; the older one must neither throw nor leave the spinner on.

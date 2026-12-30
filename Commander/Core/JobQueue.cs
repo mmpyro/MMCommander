@@ -52,8 +52,9 @@ namespace Commander.Core
             get => _state;
             private set
             {
-                if (SetProperty(ref _state, value))
-                    OnPropertyChanged(nameof(IsFinished));
+                _state = value;
+                // Set on the worker thread; a listener that touches a control there would throw and kill the job.
+                Dispatcher.UIThread.Post(() => OnPropertyChanged(string.Empty));
             }
         }
 

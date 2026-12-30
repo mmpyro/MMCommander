@@ -28,8 +28,16 @@ namespace Commander.ViewModel
             return marked;
         }
 
+        // Dragging a marked file takes every marked file; dragging an unmarked one takes only that file.
+        public List<IMetadataFileStructure> DraggedFiles(IMetadataFileStructure grabbed)
+        {
+            if (grabbed.IsSelected())
+                return SelectedFiles();
+            return grabbed.Name == ".." ? new List<IMetadataFileStructure>() : new List<IMetadataFileStructure> { grabbed };
+        }
+
         // Files dropped on this panel go into its current folder.
-        public Task DropFiles(IEnumerable<string> paths, bool move) => _proxy.DropFiles(paths, CurrentDir, move);
+        public Task DropFiles(IEnumerable<string> paths, bool move) => LocalAsync(() => _proxy.DropFiles(paths, CurrentDir, move))();
 
         public Func<string, bool> FilterPredicate()
         {
@@ -45,9 +53,28 @@ namespace Commander.ViewModel
 
         private void EnterIntoDir()
         {
-            if (SelectedFile != null && SelectedFile.IsDirectory)
+            if (SelectedFile == null)
+                return;
+            if (SelectedFile.IsDirectory || (SelectedFile is not ArchiveEntryStructure && ArchivePath.Is(SelectedFile.FullName)))
                 ActualPath = SelectedFile.FullName;
+            else if (InArchive)
+                Refuse();
         }
+
+        // True while the panel shows, or is about to show, the inside of an archive.
+        public bool InArchive => _files?.Any(f => f is ArchiveEntryStructure) == true || ArchivePath.Is(ActualPath);
+
+        private void Refuse() => _logger.Error(ArchivePath.NotAvailable);
+
+        // Wraps a command that works on real files only.
+        private Action Local(Action action) => () => { if (InArchive) Refuse(); else action(); };
+
+        private Func<Task> LocalAsync(Func<Task> action) => () =>
+        {
+            if (!InArchive) return action();
+            Refuse();
+            return Task.CompletedTask;
+        };
 
         private async Task ChooseDirectory()
         {
@@ -129,31 +156,30 @@ namespace Commander.ViewModel
             var path = ActualPath;
             var filter = Filter;
             var hideHidden = HideHidden;
+            _listings++;
             try
             {
                 if (delay > TimeSpan.Zero)
                     await Task.Delay(delay, listing.Token);
                 // The path box updates ActualPath on every keystroke; ignore paths that don't exist (yet).
-                if (!System.IO.Directory.Exists(path))
+                string archive = null;
+                if (!System.IO.Directory.Exists(path) && !ArchivePath.TryParse(path, out archive, out _))
                     return;
-                var space = Task.Run(() => _fileManager.GetSpace(path));
-                var files = await _fileManager.GetAllStructuresAsync(path);
-                if (hideHidden)
-                    files = files.Where(f => f.Name == ".." || !f.Name.StartsWith('.')).ToList();
-                if (!string.IsNullOrEmpty(filter))
+                var space = Task.Run(() => _fileManager.GetSpace(archive ?? path));
+                // Watch from before the read, so nothing changed meanwhile is missed.
+                Watch(path);
+                var files = await ListFiles(path, filter, hideHidden, quiet: false, archive != null);
+                if (files == null)
                 {
-                    try
-                    {
-                        files = await _syntaxParser.PerformAsync(filter, files.ToArray());
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.Error("Invalid filter: " + ex.Message);
-                    }
+                    // No such folder in the archive: the old listing stays, so keep following it.
+                    if (!listing.IsCancellationRequested)
+                        Watch(_listedPath);
+                    return;
                 }
                 if (!listing.IsCancellationRequested)
                 {
-                    Files = new ObservableCollection<IMetadataFileStructure>(Order(files.Cast<IMetadataFileStructure>(), SortColumn, SortDescending));
+                    Files = new ObservableCollection<IMetadataFileStructure>(Order(files, SortColumn, SortDescending));
+                    _listedPath = path;
                     OnListed(path);
                     Space = await space;
                 }
@@ -163,9 +189,57 @@ namespace Commander.ViewModel
             }
             catch (Exception ex)
             {
+                // The old folder is still shown, so keep following it (unless a newer listing already moved on).
+                if (!listing.IsCancellationRequested)
+                    Watch(_listedPath);
                 // e.g. access denied: say so instead of showing an empty folder (BUG-13).
                 _logger.Error(string.Format("Cannot open {0}: {1}", path, ex.Message));
+                if (!listing.IsCancellationRequested)
+                    LeaveBrokenArchive(path);
             }
+            finally
+            {
+                _listings--;
+            }
+        }
+
+        // A damaged archive: stay where the panel was, or go to its folder when there is nowhere to stay.
+        private void LeaveBrokenArchive(string path)
+        {
+            if (!ArchivePath.TryParse(path, out var archive, out _))
+                return;
+            var last = ActiveTab.Path;
+            if (ArchivePath.TryParse(last, out var same, out _) && same == archive)
+                ActualPath = System.IO.Path.GetDirectoryName(archive);
+            else
+            {
+                _actualPath = last;
+                OnPropertyChanged(nameof(ActualPath));
+            }
+        }
+
+        private async Task<List<IMetadataFileStructure>> ListFiles(string path, string filter, bool hideHidden, bool quiet, bool archive = false)
+        {
+            var files = archive
+                ? (await Task.Run(() => ArchivePath.List(path)))?.Cast<IAbstractFileStructure>().ToList()
+                : await _fileManager.GetAllStructuresAsync(path);
+            if (files == null)
+                return null;
+            if (hideHidden)
+                files = files.Where(f => f.Name == ".." || !f.Name.StartsWith('.')).ToList();
+            if (!string.IsNullOrEmpty(filter))
+            {
+                try
+                {
+                    files = await _syntaxParser.PerformAsync(filter, files.ToArray());
+                }
+                catch (Exception ex)
+                {
+                    if (!quiet)
+                        _logger.Error("Invalid filter: " + ex.Message);
+                }
+            }
+            return files.Cast<IMetadataFileStructure>().ToList();
         }
 
         public void SetBusyApp()
@@ -337,17 +411,19 @@ namespace Commander.ViewModel
 
         private static readonly StringComparer Names = StringComparer.Create(new System.Globalization.CultureInfo("en"), true);
 
-        // ".." first, then folders, then files; each group by the column, ties by name. Only the column order flips.
-        public static List<T> Order<T>(IEnumerable<T> files, string column, bool desc) where T : IAbstractFileStructure
+        // ".." first, then folders, then files; each group by the column, ties by name.
+        public static List<IMetadataFileStructure> Order(IEnumerable<IMetadataFileStructure> files, string column, bool desc)
         {
-            Comparison<T> by = column switch
+            // Same number the Size column shows: a folder's computed size once it is known.
+            static long SizeOf(IMetadataFileStructure f) => f.IsDirectory ? f.MetaData.FolderSize ?? 0 : f.Size;
+            Comparison<IMetadataFileStructure> by = column switch
             {
                 "Ext" => (a, b) => Names.Compare(a.Ext, b.Ext),
-                "Size" => (a, b) => a.Size.CompareTo(b.Size),
+                "Size" => (a, b) => SizeOf(a).CompareTo(SizeOf(b)),
                 "Modified" => (a, b) => a.LastModifyTime.CompareTo(b.LastModifyTime),
                 _ => (a, b) => 0,
             };
-            Comparison<T> full = (a, b) =>
+            Comparison<IMetadataFileStructure> full = (a, b) =>
             {
                 int c = by(a, b);
                 if (c == 0)
@@ -355,7 +431,7 @@ namespace Commander.ViewModel
                 return desc ? -c : c;
             };
             return files.OrderBy(f => f.Name != "..").ThenBy(f => !f.IsDirectory)
-                .ThenBy(f => f, Comparer<T>.Create(full)).ToList();
+                .ThenBy(f => f, Comparer<IMetadataFileStructure>.Create(full)).ToList();
         }
 
         // The toolbar eye is "show hidden", the inverse of HideHidden.

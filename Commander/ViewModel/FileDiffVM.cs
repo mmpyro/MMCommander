@@ -522,8 +522,8 @@ namespace Commander.ViewModel
                     RightNo = onB ? off : -1,
                     LeftLabel = onA ? off.ToString("X8") : string.Empty,
                     RightLabel = onB ? off.ToString("X8") : string.Empty,
-                    Left = onA ? Hex(a, off) : string.Empty,
-                    Right = onB ? Hex(b, off) : string.Empty,
+                    Left = onA ? FileView.HexRow(a, off) : string.Empty,
+                    Right = onB ? FileView.HexRow(b, off) : string.Empty,
                     LeftSpans = inA,
                     RightSpans = inB,
                 });
@@ -535,17 +535,6 @@ namespace Commander.ViewModel
             if (left.Length != right.Length) status += string.Format(" · sizes {0:N0} and {1:N0} bytes", left.Length, right.Length);
             if (Math.Max(left.Length, right.Length) > BinaryShown) status += " · showing the first 4 MB";
             return (rows, status);
-        }
-
-        private static string Hex(byte[] data, int off)
-        {
-            var text = new StringBuilder(AsciiAt + HexWidth);
-            for (int i = off; i < off + HexWidth; i++)
-                text.Append(i < data.Length ? data[i].ToString("x2") + " " : "   ");
-            text.Append(' ');
-            for (int i = off; i < Math.Min(off + HexWidth, data.Length); i++)
-                text.Append(data[i] >= 0x20 && data[i] < 0x7F ? (char)data[i] : '.');
-            return text.ToString();
         }
 
         // Over the whole files; bytes past the end of the shorter one count as different.

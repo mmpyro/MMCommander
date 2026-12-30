@@ -1,0 +1,44 @@
+<local:DialogWindow x:Class="Commander.View.ViewerWindow"
+                    xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Commander.View"
+                    Width="1000" Height="700" MinWidth="480" MinHeight="320">
+    <!-- DataContext is a ViewModel.ViewerVM. Keys are handled in ViewerWindow.axaml.cs. -->
+    <Window.Styles>
+        <Style Selector="ListBox#RowList ListBoxItem">
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Height" Value="20"/>
+        </Style>
+    </Window.Styles>
+    <DockPanel Margin="18">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button Name="EndButton" DockPanel.Dock="Right" Content="{Binding EndText}" IsVisible="{Binding CanToggleEnd}" Focusable="False"/>
+            <TextBox Name="FindBox" DockPanel.Dock="Right" Width="240" Margin="8,0" PlaceholderText="Find" IsVisible="False"/>
+            <TextBlock DockPanel.Dock="Left" Classes="title" Text="{Binding Name}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+            <TextBlock Classes="mono secondary" Text="{Binding FilePath}" TextTrimming="PrefixCharacterEllipsis" ToolTip.Tip="{Binding FilePath}" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <Button Name="CloseButton" DockPanel.Dock="Right" Classes="footer" Content="Close"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Name="StatusText" Classes="secondary" Text="{Binding Status}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis"
+                           Text="Esc/F3 close · Alt+↑/↓ previous/next file · Ctrl+F find · Enter/Shift+Enter next/previous match · H text/hex · F4 edit"/>
+            </StackPanel>
+        </DockPanel>
+        <Border Background="{DynamicResource Brush.Bg.Pane}" BorderBrush="{DynamicResource Brush.Border.Subtle}" BorderThickness="1" CornerRadius="{DynamicResource Radius.Pane}" ClipToBounds="True">
+            <Panel>
+                <ListBox Name="RowList" ItemsSource="{Binding Rows}" SelectedIndex="{Binding CursorIndex, Mode=TwoWay}" Background="Transparent"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto" IsVisible="{Binding ShowList}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Classes="mono" Text="{Binding Text, Mode=OneWay}" VerticalAlignment="Center"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <Image Source="{Binding Image}" Stretch="Uniform" StretchDirection="DownOnly" Margin="8"/>
+                <TextBlock Classes="muted" Text="{Binding Message}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="20"/>
+            </Panel>
+        </Border>
+    </DockPanel>
+</local:DialogWindow>

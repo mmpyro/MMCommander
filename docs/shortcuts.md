@@ -35,12 +35,14 @@ Commands without a key run from the [command palette](features/palette.md) (Ctrl
 
 | Action | Windows / Linux | macOS |
 |---|---|---|
-| View / open with default app | F3, E | F3, E |
+| View | F3 | F3 |
+| Open with default app | Alt+F3, E | ⌥F3, E |
 | Edit | F4, N | F4, N |
 | New file | Shift+F4 | ⇧F4 |
 | Copy to other pane | F5, C | F5, C |
 | Copy within this pane | Shift+F5 | ⇧F5 |
 | Rename | Shift+F6, F2 | ⇧F6, F2 |
+| Batch rename… | Ctrl+F2 | ⌘F2, ⌃F2 |
 | Move to other pane | F6, M | F6, M |
 | New folder | F7, F1 | F7, F1 |
 | Delete (to Trash) | F8, Delete | F8, Delete |
@@ -53,10 +55,10 @@ Commands without a key run from the [command palette](features/palette.md) (Ctrl
 | Refresh | Ctrl+R | ⌘R, ⌃R |
 | Show / hide hidden files | Ctrl+H | ⌃H |
 | Details / thumbnail view | — | — |
-| Sort by name | Ctrl+F3 | ⌘F3, ⌃F3 |
-| Sort by extension | Ctrl+F4 | ⌘F4, ⌃F4 |
-| Sort by size | Ctrl+F5 | ⌘F5, ⌃F5 |
-| Sort by modified date | Ctrl+F6 | ⌘F6, ⌃F6 |
+| Sort by name | Ctrl+Shift+A | ⇧⌘A, ⌃⇧A |
+| Sort by extension | Ctrl+Shift+E | ⇧⌘E, ⌃⇧E |
+| Sort by size | Ctrl+Shift+S | ⇧⌘S, ⌃⇧S |
+| Sort by modified date | Ctrl+Shift+M | ⇧⌘M, ⌃⇧M |
 
 ## Panes & tabs
 
@@ -75,7 +77,7 @@ Commands without a key run from the [command palette](features/palette.md) (Ctrl
 |---|---|---|
 | Command palette | Ctrl+K | ⌘K, ⌃K |
 | Plugins… | Ctrl+P | ⌘P, ⌃P |
-| Search files… | — | — |
+| Search files… | Ctrl+F, Alt+F7 | ⌘F, ⌃F, ⌥F7 |
 | Compare directories | Shift+F2 | ⇧F2 |
 | Compare files | Shift+F3 | ⇧F3 |
 | Synchronize directories | — | — |
